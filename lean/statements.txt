@@ -1,0 +1,1520 @@
+P11.Arc.across {b x y z : ℝ} (hb : b ∈ P11.Arc.UnitInterval) (hx : x ∈ P11.Arc.UnitInterval)
+  (hy : y ∈ P11.Arc.UnitInterval) :
+  P11.Arc.Triangle (b, false) (P11.Arc.back b x, false) (P11.Arc.back (P11.Arc.back b x) y, false) x y z
+P11.Arc.aligned {b x y z : ℝ} (hb : b ∈ P11.Arc.UnitInterval) (hx : x ∈ P11.Arc.UnitInterval) :
+  P11.Arc.Triangle (b, false) (b, true) (P11.Arc.back b x, false) x y z
+P11.Arc.four_chain {a t x y z : ℝ} (ha : a ∈ P11.Arc.UnitInterval) (hx : x ∈ P11.Arc.UnitInterval)
+  (hy : y ∈ P11.Arc.UnitInterval) (hz : z ∈ P11.Arc.UnitInterval) (ht : t ∈ P11.Arc.Time) :
+  have s := P11.Arc.back 0 x;
+  have r := P11.Arc.back s a;
+  have u := P11.Arc.back (P11.Arc.back r y) z;
+  P11.Arc.Balanced
+    (P11.Arc.charge (s, false) a t + P11.Arc.charge (s, true) x t + P11.Arc.charge (r, false) y t +
+      P11.Arc.charge (u, true) z t)
+P11.Arc.hull {V : Type} [Fintype V] [DecidableEq V] {F : Finset V → Prop} {p : V → ℝ} (z : V → P11.Arc.Location)
+  (hp : ∀ (i : V), p i ∈ P11.Arc.UnitInterval) (hz : ∀ (i : V), (z i).1 ∈ P11.Arc.UnitInterval)
+  (hf : ∀ t ∈ P11.Arc.Time, F (P11.Arc.chosen z p t)) : p ∈ P11.Slice.hull F
+P11.Arc.integral_of_covers {V W : Type} [DecidableEq V] [Fintype W] [DecidableEq W] {E : V → V → Prop} {f : W → V}
+  (he : P11.Perfect E) (hf : Function.Injective f)
+  (h :
+    ∀ (q : V → ℝ),
+      (∀ (i : V), q i ∈ P11.Arc.UnitInterval) →
+        (∀ i ∉ Finset.image f Finset.univ, q i = 0) → ∃ z, P11.Arc.Covers E (Finset.image f Finset.univ) q z) :
+  P11.Slice.IntegralBoxes (P11.twins E f)
+P11.Arc.threshold (A : Finset ℝ) (u : ℝ) (hu : 0 ≤ u) (ha : ∀ x ∈ A, 0 ≤ x ∧ x ≤ u) :
+  ∃ Ω x μ t,
+    (∀ (o : Ω), 0 ≤ μ o) ∧
+      ∑ o, μ o = u ∧ (∀ (o : Ω), 0 < μ o → 0 < t o ∧ t o ≤ u) ∧ ∀ x_1 ∈ A, ∑ o, μ o * P11.Arc.step (t o) x_1 = x_1
+P11.Arc.triple {b t x y z : ℝ} (hb : b ∈ P11.Arc.UnitInterval) (hx : x ∈ P11.Arc.UnitInterval)
+  (hy : y ∈ P11.Arc.UnitInterval) (hz : z ∈ P11.Arc.UnitInterval) (ht : t ∈ P11.Arc.Time) :
+  P11.Arc.Balanced
+    (P11.Arc.charge (b, false) x t + P11.Arc.charge (b, true) y t + P11.Arc.charge (P11.Arc.back b x, false) z t)
+P11.BoxInteger.exact_box {C V : Type} [Fintype C] [Fintype V] {E : V → V → Prop} (h : P11.BoxInteger C E) :
+  P11.BoxExact C E
+P11.CaptureUpper.real {V C : Type} [Fintype V] [Fintype C] [DecidableEq C] {E : V → V → Prop} {d : V → ℝ} {b : ℝ}
+  (h : P11.CaptureUpper C E d b) : P11.RealUpper C E d b
+P11.Chain.Core.large_clique {L : ℕ} (G : P11.Chain.Core L) {A : Finset (P11.Chain.X L)} (hc : P11.House.Clique G.adj A)
+  (ha : 3 ≤ A.card) : ∃ v x y, P11.Chain.Bag v x y ∧ A = {v, x, y}
+P11.Chain.Core.perfect {L : ℕ} (G : P11.Chain.Core L) : P11.Perfect G.adj
+P11.Chain.binary_path (x z : ℕ → ℝ) (hx : ∀ (i : ℕ), P11.Chain.Bit (x i)) (n : ℕ)
+  (he : ∀ i < 2 * n + 1, x i * x (i + 1) ≤ 1 - z i) :
+  ∑ i ∈ Finset.range (2 * n + 1), (x i + z i) + x 0 * x (2 * n + 1) ≤ ↑(2 * n + 1) + ↑n + x 0
+P11.Chain.cut {L : ℕ} {S : Finset (P11.Chain.X L)} {G : P11.Chain.Core L} (hp : P11.Slice.Paint G.adj 2 S) :
+  S.card ≤ P11.Chain.bound L
+P11.Chain.fan_minimal (L : ℕ) (ho : L % 2 = 1) (hl : 5 ≤ L) (𝕜 : Type) [RCLike 𝕜] :
+  have G := (P11.Chain.fan L ho).adj;
+  Fintype.card (P11.Chain.X L) = 2 * L + 4 ∧
+    P11.Perfect G ∧
+      (∀ (i j : P11.Chain.X L), G i j ↔ G j i) ∧
+        ¬P11.Slice.OneExact 𝕜 G ∧
+          ¬P11.Slice.BothExact 𝕜 G ∧
+            ¬P11.Slice.IntegralBoxes G ∧
+              ∀ (A : Finset (P11.Chain.X L)),
+                A ≠ Finset.univ →
+                  have H := fun i j => G ↑i ↑j;
+                  P11.Slice.IntegralBoxes H ∧ P11.Slice.OneExact 𝕜 H ∧ P11.Slice.BothExact 𝕜 H
+P11.Chain.fan_weakly_chordal (L : ℕ) (ho : L % 2 = 1) : P11.Chain.WeaklyChordal (P11.Chain.fan L ho).adj
+P11.Chain.fan_width (L : ℕ) (ho : L % 2 = 1) : P11.EliminationWidth (P11.Chain.fan L ho).adj 2
+P11.Chain.induced_box {L : ℕ} {W : Type} [Fintype W] [DecidableEq W] {f : W → P11.Chain.X L} (G : P11.Chain.Core L)
+  (hf : Function.Injective f) (ha : ¬Function.Surjective f) (k l : ℕ) :
+  P11.Slice.hull (P11.Slice.jointPaint (P11.twins G.adj f) k l) = P11.Slice.bothBox (P11.twins G.adj f) k l
+P11.Chain.lifted {L : ℕ} (G : P11.Chain.Core L) (hl : 5 ≤ L) (r : ℕ) :
+  P11.GapWitness (P11.completeJoin G.adj fun i j => i ≠ j) (2 + r) (Sum.elim (P11.Chain.profile L) fun x => 1)
+    (Sum.elim (fun x => 1) fun x => L / 2 + 2) (P11.Chain.bound L + r * (L / 2 + 2)) (P11.Chain.gap L)
+P11.Chain.long_values {L : ℕ} :
+  P11.Chain.profile L (P11.Chain.c L) = 1 / 2 ∧
+    P11.Chain.profile L (P11.Chain.d L) = 29 / 34 ∧ P11.Chain.profile L (P11.Chain.e L) = 29 / 34
+P11.Chain.lower {L : ℕ} (G : P11.Chain.Core L) : 7 / 34 - 1 / ↑L ≤ P11.Chain.gap L
+P11.Chain.no_finite_both {I : Type} [Fintype I] (𝕜 : Type) [RCLike 𝕜] (A : I → P11.Chain.Pattern) :
+  ¬P11.Chain.Characterizes A fun x x_1 x_2 G => P11.Slice.BothExact 𝕜 G
+P11.Chain.no_finite_boxes {I : Type} [Fintype I] (A : I → P11.Chain.Pattern) :
+  ¬P11.Chain.Characterizes A fun x x_1 x_2 G => P11.Slice.IntegralBoxes G
+P11.Chain.no_finite_joint_rank_two {I : Type} [Fintype I] (J 𝕜 : Type) [Fintype J] [DecidableEq J] [RCLike 𝕜]
+  (hd : 4 ≤ Fintype.card J) (A : I → P11.Chain.Pattern) :
+  ¬P11.Chain.Characterizes A fun x x_1 x_2 G =>
+      (convexHull ℝ) (P11.Wedge.raw J 𝕜 G 2) = P11.Slice.hull (P11.Wedge.BiPaint G (Fintype.card J) 2)
+P11.Chain.no_finite_one {I : Type} [Fintype I] (𝕜 : Type) [RCLike 𝕜] (A : I → P11.Chain.Pattern) :
+  ¬P11.Chain.Characterizes A fun x x_1 x_2 G => P11.Slice.OneExact 𝕜 G
+P11.Chain.no_finite_ordinary {I : Type} [Fintype I] (𝕜 : Type) [RCLike 𝕜] (A : I → P11.Chain.Pattern) :
+  ¬P11.Chain.Characterizes A fun x x_1 x_2 G => P11.House.raw 𝕜 G 2 ⊆ P11.Slice.hull (P11.Slice.Paint G 2)
+P11.Chain.no_finite_rank_two {I : Type} [Fintype I] (J 𝕜 : Type) [Fintype J] [DecidableEq J] [RCLike 𝕜]
+  (hd : 4 ≤ Fintype.card J) (A : I → P11.Chain.Pattern) :
+  ¬P11.Chain.Characterizes A fun x x_1 x_2 G => P11.Wedge.projective J 𝕜 G 2 ⊆ P11.Slice.hull (P11.Slice.Paint G 2)
+P11.Chain.perfect_order {L : ℕ} (G : P11.Chain.Core L) : P11.PerfectOrder G.adj P11.Chain.paintIndex
+P11.Chain.placements {L : ℕ} {A : Finset (P11.Chain.X L)} {p : P11.Chain.X L → ℝ} (G : P11.Chain.Core L)
+  (hp : ∀ (i : P11.Chain.X L), p i ∈ P11.Arc.UnitInterval) (ha : A ≠ Finset.univ) : ∃ z, P11.Chain.Fits A p z
+P11.Chain.prescribed_dots {L : ℕ} (G : P11.Chain.Core L) (i j : P11.Chain.X L) :
+  G.adj i j → P11.IntegerRay.pair (P11.Chain.row i) (P11.Chain.row j) = 0
+P11.Chain.projector {L : ℕ} (G : P11.Chain.Core L) (𝕜 : Type) [RCLike 𝕜] :
+  P11.Chain.profile L ∈ P11.Wedge.projective (Fin 4) 𝕜 G.adj 2
+P11.Chain.proper_box {L : ℕ} (G : P11.Chain.Core L) (A : Finset (P11.Chain.X L)) (ha : A ≠ Finset.univ) (k l : ℕ) :
+  P11.Slice.hull (P11.Slice.jointPaint (fun i j => G.adj ↑i ↑j) k l) = P11.Slice.bothBox (fun i j => G.adj ↑i ↑j) k l
+P11.Chain.proper_exact {L : ℕ} (G : P11.Chain.Core L) (A : Finset (P11.Chain.X L)) (ha : A ≠ Finset.univ) (𝕜 : Type)
+  [RCLike 𝕜] :
+  have H := fun i j => G.adj ↑i ↑j;
+  P11.Slice.OneExact 𝕜 H ∧
+    P11.Slice.BothExact 𝕜 H ∧
+      (∀ (k l : ℕ), P11.Slice.hull (P11.Slice.jointPaint H k l) = P11.Slice.bothBox H k l) ∧
+        ∀ (k : ℕ), P11.Slice.hull (P11.Slice.Paint H k) = P11.Slice.cliqueBox H k
+P11.Chain.proper_integral {L : ℕ} (G : P11.Chain.Core L) (A : Finset (P11.Chain.X L)) (ha : A ≠ Finset.univ) :
+  P11.Slice.IntegralBoxes fun i j => G.adj ↑i ↑j
+P11.Chain.short_lower {L : ℕ} (hL : 0 < L) (i : Fin L) : 1 - 1 / ↑L ^ 2 ≤ P11.Chain.profile L (P11.Chain.tip i)
+P11.Chain.width_lower {L : ℕ} (G : P11.Chain.Core L) {k : ℕ} (hk : P11.EliminationWidth G.adj k) : 2 ≤ k
+P11.Chain.winner_bi {L : ℕ} (G : P11.Chain.Core L) {N : ℕ} (hN : 4 ≤ N) :
+  P11.Wedge.BiPaint G.adj N 2 (P11.Chain.winner L)
+P11.Chain.winner_size {L : ℕ} (G : P11.Chain.Core L) : (P11.Chain.winner L).card = P11.Chain.bound L
+P11.Chain.witness {L : ℕ} (G : P11.Chain.Core L) (hL : 5 ≤ L) :
+  P11.GapWitness G.adj 2 (P11.Chain.profile L) (fun x => 1) (P11.Chain.bound L) (P11.Chain.gap L)
+P11.CliqueMass.weighted_top_set.{u_1} {ι : Type u_1} [DecidableEq ι] (s t : Finset ι) (d p : ι → ℝ) (c : ℝ) (ht : t ⊆ s)
+  (hc : 0 ≤ c) (hp₀ : ∀ i ∈ s, 0 ≤ p i) (hp₁ : ∀ i ∈ s, p i ≤ 1) (hm : ∑ i ∈ s, p i ≤ ↑t.card) (htop : ∀ i ∈ t, c ≤ d i)
+  (hrest : ∀ i ∈ s, i ∉ t → d i ≤ c) : ∑ i ∈ s, d i * p i ≤ ∑ i ∈ t, d i
+P11.Clusters.anchored {V I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {E : V → V → Prop}
+  {U : Matrix I V ℂ} {P : Matrix I C ℂ} [DecidableEq V] {S : Finset V} {B : Finset (Finset V)}
+  (h : P11.Clusters E U S B) (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1) : P11.HasBasisLaw E U P S B
+P11.Cobip.clique_integral {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
+  {G : X ⊕ Y → X ⊕ Y → Prop} (h : P11.Cobip.Sides G) (k : ℕ) :
+  P11.Slice.hull (P11.Slice.Paint G k) = P11.Slice.cliqueBox G k
+P11.Cobip.exact_hull {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y] {G : X ⊕ Y → X ⊕ Y → Prop}
+  {k : ℕ} (𝕜 : Type) [RCLike 𝕜] (h : P11.Cobip.Sides G) (hk : k ≤ Fintype.card (X ⊕ Y)) (B : Set (X ⊕ Y → ℝ))
+  (hL : P11.House.projective 𝕜 G k ⊆ B) (hU : B ⊆ P11.House.raw 𝕜 G k) :
+  (convexHull ℝ) B = {p | p ∈ P11.Slice.cliqueBox G k ∧ 1 - p ∈ P11.Slice.cliqueBox G (Fintype.card (X ⊕ Y) - k)}
+P11.Cobip.joint_integral {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y] {G : X ⊕ Y → X ⊕ Y → Prop}
+  {k : ℕ} (h : P11.Cobip.Sides G) {l : ℕ} (hd : Fintype.card (X ⊕ Y) ≤ k + l) :
+  (P11.Slice.hull fun S => P11.Slice.Paint G k S ∧ P11.Slice.Paint G l Sᶜ) =
+    {p | p ∈ P11.Slice.cliqueBox G k ∧ 1 - p ∈ P11.Slice.cliqueBox G l}
+P11.Cobip.star_exact {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y] {k : ℕ} (𝕜 : Type) [RCLike 𝕜]
+  (f : Y ↪ X) (hk : k ≤ Fintype.card (P11.House.V X Y)) :
+  (convexHull ℝ) (P11.House.raw 𝕜 (P11.House.Adj f) k) =
+    {p |
+      p ∈ P11.Slice.cliqueBox (P11.House.Adj f) k ∧
+        1 - p ∈ P11.Slice.cliqueBox (P11.House.Adj f) (Fintype.card (P11.House.V X Y) - k)}
+P11.CoronaComparisonKernel.block_contraction {b : ℝ} (hb₀ : 1 / 6 ≤ b) (hb₁ : b ≤ 2 / 3) (x y : ℝ) :
+  0 ≤ P11.CoronaComparisonKernel.nmQuad b x y ∧ P11.CoronaComparisonKernel.nmQuad b x y ≤ x ^ 2 + y ^ 2
+P11.CoronaComparisonKernel.capped_of_tip_inequalities.{u_1} {ι : Type u_1} [Fintype ι] {r u : ℝ} (x y : ι → ℝ)
+  (hr : 1 ≤ r) (hu : r * u = 1) (hcard : ↑(Fintype.card ι) = r + 1) (hy : ∀ (i : ι), y i ≤ 1)
+  (hclique : ∀ (i : ι), y i + ∑ j, x j - x i ≤ r) : ∑ i, x i + ∑ i, y i ≤ 2 * r + 1 - u
+P11.CoronaComparisonKernel.capped_uniform {r u : ℝ} (hu : r * u = 1) (h0 : 0 ≤ u) (h1 : u ≤ 1) :
+  have z := 1 - u;
+  0 ≤ z ∧ z ≤ 1 ∧ (r + 1) * z ≤ r ∧ r * z + 1 = r ∧ (r + 1) * z + (r + 1) = 2 * r + 1 - u
+P11.CoronaComparisonKernel.capped_upper {r u s t : ℝ} (hr : 1 ≤ r) (hu : r * u = 1) (ht : t ≤ r + 1)
+  (hs : r * s + t ≤ r * (r + 1)) : s + t ≤ 2 * r + 1 - u
+P11.CoronaComparisonKernel.corona_finite_cauchy.{u_1} {ι : Type u_1} [Fintype ι] (y : ι → ℝ)
+  (hn : 0 < ↑(Fintype.card ι)) : (∑ i, y i) ^ 2 ≤ ↑(Fintype.card ι) * ∑ i, y i ^ 2
+P11.CoronaComparisonKernel.nm_coefficients {r p q : ℝ} (hr : 8 ≤ r) (hp : 0 ≤ p) (hrp : r * p = 1)
+  (hrq : (r + 1) * q = 1) :
+  have b := 1 / 3 - q;
+  have d := (q + 1 / 3) * p;
+  (r + 1) * (2 / 3 + b) = r ∧ b + r * d = 2 / 3 ∧ b - d = (1 - 4 * p) / 3 ∧ 1 / 6 ≤ b - d ∧ b - d ≤ 2 / 3
+P11.CoronaComparisonKernel.nm_contraction.{u_1} {ι : Type u_1} [Fintype ι] {b d : ℝ} (x y : ι → ℝ)
+  (hn : 0 < ↑(Fintype.card ι)) (hd : 0 ≤ d) (hb₀ : 1 / 6 ≤ b - d) (hb₁ : b - d ≤ 2 / 3)
+  (hrow : b + (↑(Fintype.card ι) - 1) * d = 2 / 3) :
+  0 ≤ P11.CoronaComparisonKernel.nmForm b d x y ∧ P11.CoronaComparisonKernel.nmForm b d x y ≤ ∑ i, (x i ^ 2 + y i ^ 2)
+P11.CoronaComparisonKernel.nm_contraction_of_cauchy.{u_1} {ι : Type u_1} [Fintype ι] {b d : ℝ} (x y : ι → ℝ)
+  (hd : 0 ≤ d) (hb₀ : 1 / 6 ≤ b - d) (hb₁ : b - d ≤ 2 / 3) (hrow : b + (↑(Fintype.card ι) - 1) * d = 2 / 3)
+  (hCS : (∑ i, y i) ^ 2 ≤ ↑(Fintype.card ι) * ∑ i, y i ^ 2) :
+  0 ≤ P11.CoronaComparisonKernel.nmForm b d x y ∧ P11.CoronaComparisonKernel.nmForm b d x y ≤ ∑ i, (x i ^ 2 + y i ^ 2)
+P11.CoronaComparisonKernel.nm_ones_objective.{u_1} {ι : Type u_1} [Fintype ι] {b d : ℝ}
+  (hrow : b + (↑(Fintype.card ι) - 1) * d = 2 / 3) :
+  (P11.CoronaComparisonKernel.nmForm b d (fun x => 1) fun x => 1) = 2 * ↑(Fintype.card ι)
+P11.CoronaComparisonKernel.strict_gaps {r u : ℝ} (hr : 1 < r) (hu : r * u = 1) (h₀ : 0 ≤ u) (h₁ : u ≤ 1) :
+  2 * r < 2 * r + 1 - u ∧ 2 * r + 1 - u < 2 * r + 2
+P11.Cotree.perfect {V : Type} [DecidableEq V] {E : V → V → Prop} [Fintype V] (h : P11.Cotree E Finset.univ) :
+  P11.Perfect E
+P11.Cut.Model.both {I V : Type} [Fintype I] [DecidableEq I] {E : V → V → Prop} {Q : V → P11.Phase.Mat I}
+  {h : P11.Phase.Vec I} {k : ℕ} {p : V → ℝ} (H : P11.Cut.Model E k p Q h) (L : List V) (i j : V)
+  (hc : List.Pairwise E (L ++ [i, j])) (hk : k < L.length + 2) :
+  P11.Phase.ip (Matrix.mulVec (Q i) h) (Matrix.mulVec (Q j) h) ≤ P11.Phase.accum L fun z => 1 - p z
+P11.Cut.Model.cut {I V : Type} [Fintype I] [DecidableEq I] {E : V → V → Prop} {Q : V → P11.Phase.Mat I}
+  {h : P11.Phase.Vec I} {k : ℕ} {p : V → ℝ} (H : P11.Cut.Model E k p Q h) (L : List V) (i j : V)
+  (hc : List.Pairwise E (L ++ [i, j])) (hk : k < L.length + 2) :
+  (p i + p j) / 2 + P11.Phase.accum L p ≤ ↑L.length + (1 - P11.Phase.ip (P11.Cut.vec Q h i) (P11.Cut.vec Q h j)) / 4
+P11.Cut.Model.five {I V : Type} [Fintype I] [DecidableEq I] {E : V → V → Prop} {Q : V → P11.Phase.Mat I}
+  {h : P11.Phase.Vec I} {k : ℕ} {p : V → ℝ} (H : P11.Cut.Model E k p Q h) {a b c d z : V} {L₁ L₂ L₃ L₄ L₅ : List V}
+  (e₁ : P11.Cut.Pack E k L₁ a b) (e₂ : P11.Cut.Pack E k L₂ b c) (e₃ : P11.Cut.Pack E k L₃ c d)
+  (e₄ : P11.Cut.Pack E k L₄ d z) (e₅ : P11.Cut.Pack E k L₅ a z) (chord : E a d) :
+  p a + p b + p c + p d + p z + P11.Phase.accum L₁ p + P11.Phase.accum L₂ p + P11.Phase.accum L₃ p +
+        P11.Phase.accum L₄ p +
+      P11.Phase.accum L₅ p ≤
+    5 * ↑k - 7 / 2 + √2 / 2
+P11.Cut.Model.perimeter {I V : Type} [Fintype I] [DecidableEq I] {E : V → V → Prop} {Q : V → P11.Phase.Mat I}
+  {h : P11.Phase.Vec I} {k : ℕ} {p : V → ℝ} (H : P11.Cut.Model E k p Q h) {i j z : V} (hij : E i j) (hiz : E i z)
+  (hjz : E j z) :
+  -1 ≤
+    P11.Phase.ip (P11.Cut.vec Q h i) (P11.Cut.vec Q h j) + P11.Phase.ip (P11.Cut.vec Q h i) (P11.Cut.vec Q h z) +
+      P11.Phase.ip (P11.Cut.vec Q h j) (P11.Cut.vec Q h z)
+P11.Cut.chsh {I : Type} [Fintype I] (a b c d : P11.Phase.Vec I) (ha : P11.energy a = 1) (hb : P11.energy b = 1)
+  (hc : P11.energy c = 1) (hd : P11.energy d = 1) :
+  -(2 * √2) ≤ P11.Phase.ip a b + P11.Phase.ip b c + P11.Phase.ip c d - P11.Phase.ip a d
+P11.Cut.frame_model {I V C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {P : Matrix I C ℂ}
+  {U : Matrix I V ℂ} {E : V → V → Prop} (hu : P11.Rays E U) (hp : P.conjTranspose * P = 1) :
+  P11.Cut.Model E (Fintype.card C) (P11.captured (U.conjTranspose * P)) (P11.Cut.observables C U) (P11.Wedge.state P)
+P11.Cut.raw_five {I V 𝕜 : Type} [Fintype I] [DecidableEq I] [RCLike 𝕜] {E : V → V → Prop} {k : ℕ} {p : V → ℝ}
+  (hp : p ∈ P11.Wedge.raw I 𝕜 E k) {a b c d z : V} {L₁ L₂ L₃ L₄ L₅ : List V} (e₁ : P11.Cut.Pack E k L₁ a b)
+  (e₂ : P11.Cut.Pack E k L₂ b c) (e₃ : P11.Cut.Pack E k L₃ c d) (e₄ : P11.Cut.Pack E k L₄ d z)
+  (e₅ : P11.Cut.Pack E k L₅ a z) (chord : E a d) :
+  p a + p b + p c + p d + p z + P11.Phase.accum L₁ p + P11.Phase.accum L₂ p + P11.Phase.accum L₃ p +
+        P11.Phase.accum L₄ p +
+      P11.Phase.accum L₅ p ≤
+    5 * ↑k - 7 / 2 + √2 / 2
+P11.Cut.transfer {I V 𝕜 : Type} [Fintype I] [DecidableEq I] [RCLike 𝕜] {E : V → V → Prop} {k : ℕ} {p : V → ℝ}
+  {D : Set (V → ℝ)} (hc : Convex ℝ D)
+  (h :
+    ∀ (Q : V → P11.Phase.Mat (Fin k → I)) (v : P11.Phase.Vec (Fin k → I)) (q : V → ℝ), P11.Cut.Model E k q Q v → q ∈ D)
+  (hp : p ∈ P11.Wedge.raw I 𝕜 E k) : p ∈ D
+P11.Decorated.attained (r : ℕ) :
+  P11.Decorated.Box r (P11.Decorated.frac r) ∧ ∑ i, P11.Decorated.frac r i = 5 * ↑(2 + r) - 5 / 2
+P11.Decorated.box_upper {r : ℕ} {p : P11.Decorated.V r → ℝ} (hp : P11.Decorated.Box r p) :
+  ∑ i, p i ≤ 5 * ↑(2 + r) - 5 / 2
+P11.Decorated.geom_upper {r : ℕ} {I 𝕜 : Type} [Fintype I] [DecidableEq I] [RCLike 𝕜] {p : P11.Decorated.V r → ℝ}
+  (hp : p ∈ P11.Wedge.raw I 𝕜 (P11.Decorated.edge r) (2 + r)) : ∑ i, p i ≤ 5 * ↑(2 + r) - 7 / 2 + √2 / 2
+P11.Decorated.packed (r : ℕ) (j : P11.Decorated.J) :
+  P11.Cut.Pack (P11.Decorated.edge r) (2 + r) (P11.Decorated.tips r j) (Sum.inl (P11.Decorated.left j))
+    (Sum.inl (P11.Decorated.right j))
+P11.Decorated.perfect (r : ℕ) : P11.Perfect (P11.Decorated.edge r)
+P11.Decorated.size (r : ℕ) : Fintype.card (P11.Decorated.V r) = 5 * (2 + r)
+P11.Decorated.total {r : ℕ} (p : P11.Decorated.V r → ℝ) : ∑ i, p i = ∑ j, P11.Decorated.term p j
+P11.Decorated.witness (r : ℕ) :
+  P11.GapWitness (P11.Decorated.edge r) (2 + r) (P11.Decorated.point r) (fun x => 1) (7 + r * 5) P11.Decorated.margin
+P11.Determinantal.compl {X Ω : Type} [Fintype Ω] [DecidableEq X] {μ : Ω → ℝ} {z : Ω → X → ℝ} {K : Matrix X X ℂ}
+  (h : P11.Determinantal μ z K) : P11.Determinantal μ (fun o i => 1 - z o i) (1 - K)
+P11.Determinantal.pair {Ω X : Type} [Fintype Ω] {μ : Ω → ℝ} {z : Ω → X → ℝ} {K : Matrix X X ℂ}
+  (h : P11.Determinantal μ z K) {i j : X} (hn : i ≠ j) : ↑(∑ o, μ o * (z o i * z o j)) = K i i * K j j - K i j * K j i
+P11.Determinantal.restrict {X Y Ω : Type} [Fintype Ω] {μ : Ω → ℝ} {z : Ω → X → ℝ} {K : Matrix X X ℂ}
+  (h : P11.Determinantal μ z K) {a : Y → X} (ha : Function.Injective a) :
+  P11.Determinantal μ (fun o y => z o (a y)) (K.submatrix a a)
+P11.Determinantal.single {Ω X : Type} [Fintype Ω] {μ : Ω → ℝ} {z : Ω → X → ℝ} {K : Matrix X X ℂ}
+  (h : P11.Determinantal μ z K) (i : X) : ↑(∑ o, μ o * z o i) = K i i
+P11.Eliminate.rounds {V : Type} [DecidableEq V] {E : V → V → Prop} [Fintype V] (g : P11.Eliminate E Finset.univ)
+  (C : Type) [Fintype C] [DecidableEq C] : P11.Rounds C E
+P11.Eliminate.sparse_factor {V I : Type} {G E : V → V → Prop} [Fintype I] [DecidableEq I] {U : Matrix I V ℂ}
+  [DecidableEq V] {S : Finset V} (order : P11.Eliminate G S) (hs : P11.Sparse G (U.conjTranspose * U))
+  (hz : P11.VanishesOff S U) (sep : ∀ (v w : V), E v w → v ≠ w ∧ ¬G v w) : P11.Factors E (U.conjTranspose * U)
+P11.Eliminate.strong {V C I : Type} [DecidableEq V] {E : V → V → Prop} [Fintype V] [Fintype C] [DecidableEq C]
+  [Fintype I] [DecidableEq I] (g : P11.Eliminate E Finset.univ) {U : Matrix I V ℂ} {P : Matrix I C ℂ}
+  (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1) :
+  ∃ Ω x μ σ, P11.Law E (P11.captured (U.conjTranspose * P)) μ σ ∧ P11.Strong E (P11.kernel U P) μ σ
+P11.Factors.rounded {V I C : Type} {E : V → V → Prop} [Fintype V] [Fintype C] [DecidableEq C] [Fintype I]
+  {U : Matrix I V ℂ} {P : Matrix I C ℂ} (h : P11.Factors E (U.conjTranspose * U)) (hU : P11.Rays E U)
+  (hP : P.conjTranspose * P = 1) : P11.Rounded C E (P11.captured (U.conjTranspose * P))
+P11.FirstFit.proper {V : Type} {E : V → V → Prop} {r : V → ℕ} {A : Finset V} {f : V → ℕ} (h : P11.FirstFit E r A f)
+  (hr : Function.Injective r) (hs : ∀ (i j : V), E i j ↔ E j i) (hl : ∀ (i : V), ¬E i i) (i : V) :
+  i ∈ A → ∀ j ∈ A, E i j → f i ≠ f j
+P11.Four.all_halves (v : P11.Four.Vertex) :
+  P11.captured ((P11.cpx P11.Four.rays).conjTranspose * P11.cpx P11.Four.handle) v = 1 / 2
+P11.Four.attain_total :
+  ∑ c, P11.Four.tv (P11.Four.target P11.Four.eta c) (P11.Four.localLaw P11.Four.law P11.Four.strategy c) =
+    4 * P11.Four.delta
+P11.Four.attain_tv (c : P11.Four.Setting) :
+  P11.Four.tv (P11.Four.target P11.Four.eta c) (P11.Four.localLaw P11.Four.law P11.Four.strategy c) = P11.Four.delta
+P11.Four.cograph : P11.Cotree P11.Four.adj Finset.univ
+P11.Four.color_law :
+  P11.Law P11.Four.adj (P11.captured ((P11.cpx P11.Four.rays).conjTranspose * P11.cpx P11.Four.handle)) P11.Four.law
+    P11.Four.color
+P11.Four.color_sharp (c : P11.Four.Setting) :
+  P11.Four.tv (P11.Four.target P11.Four.eta c)
+      (P11.Four.localLaw P11.Four.law (fun z => P11.Four.record (P11.Four.color z)) c) =
+    P11.Four.delta
+P11.Four.deterministic (a b c d : P11.Four.Pick) :
+  P11.Four.score (false, false) (a, c) + P11.Four.score (false, true) (a, d) + P11.Four.score (true, false) (b, c) +
+      P11.Four.score (true, true) (b, d) ≤
+    0
+P11.Four.every_rank (D : Type) [Fintype D] [DecidableEq D] :
+  Fintype.card (Bool ⊕ D) = 2 + Fintype.card D ∧
+    Fintype.card (P11.Four.Point ⊕ D) = 4 + Fintype.card D ∧
+      P11.Cotree (P11.plus D P11.Four.adj) Finset.univ ∧
+        P11.Perfect (P11.plus D P11.Four.adj) ∧
+          P11.RealRays (P11.plus D P11.Four.adj) (P11.extendM D P11.Four.rays) ∧
+            (P11.extendM D P11.Four.handle).transpose * P11.extendM D P11.Four.handle = 1 ∧
+              P11.Law (P11.plus D P11.Four.adj)
+                  (P11.captured
+                    ((P11.cpx (P11.extendM D P11.Four.rays)).conjTranspose * P11.cpx (P11.extendM D P11.Four.handle)))
+                  P11.Four.law (P11.extraColors D P11.Four.color) ∧
+                ¬∃ Ω x μ σ,
+                    (∀ (o : Ω), 0 ≤ μ o) ∧
+                      ∑ o, μ o = 1 ∧
+                        P11.Strong (P11.plus D P11.Four.adj)
+                          (P11.kernel (P11.cpx (P11.extendM D P11.Four.rays)) (P11.cpx (P11.extendM D P11.Four.handle)))
+                          μ σ
+P11.Four.higher_obstruction (D : Type) [Fintype D] [DecidableEq D] {Ω Z : Type} [Fintype Ω] {μ : Ω → ℝ}
+  {σ : Ω → P11.Four.Vertex ⊕ D → Option Z} (hp : ∀ (o : Ω), 0 ≤ μ o) (hm : ∑ o, μ o = 1)
+  (h :
+    P11.Strong (P11.plus D P11.Four.adj)
+      (P11.kernel (P11.cpx (P11.extendM D P11.Four.rays)) (P11.cpx (P11.extendM D P11.Four.handle))) μ σ) :
+  False
+P11.Four.no_strong {C Ω : Type} [Fintype Ω] {μ : Ω → ℝ} {σ : Ω → P11.Four.Vertex → Option C} (hp : ∀ (o : Ω), 0 ≤ μ o)
+  (hm : ∑ o, μ o = 1) (hd : P11.Strong P11.Four.adj P11.Four.K μ σ) : False
+P11.Four.ordinary :
+  P11.Law P11.Four.adj (P11.captured ((P11.cpx P11.Four.rays).conjTranspose * P11.cpx P11.Four.handle)) (fun x => 1 / 2)
+    P11.Four.wholeSide
+P11.Four.perfect : P11.Perfect P11.Four.adj
+P11.Four.real_handle : P11.Four.handle.transpose * P11.Four.handle = 1
+P11.Four.real_rays : P11.RealRays P11.Four.adj P11.Four.rays
+P11.Four.target_dpp (c : P11.Four.Setting) : P11.Four.witnesses (P11.Four.target P11.Four.eta c) id c
+P11.Four.tv_max_lower {Ω : Type} [Fintype Ω] {μ : Ω → ℝ} (h : ∀ (o : Ω), 0 ≤ μ o) (hm : ∑ o, μ o = 1)
+  (f : Ω → P11.Four.Plan) : ∃ c, P11.Four.delta ≤ P11.Four.tv (P11.Four.target P11.Four.eta c) (P11.Four.localLaw μ f c)
+P11.Four.tv_sum_lower {Ω : Type} [Fintype Ω] {μ : Ω → ℝ} (h : ∀ (o : Ω), 0 ≤ μ o) (hm : ∑ o, μ o = 1)
+  (f : Ω → P11.Four.Plan) :
+  4 * P11.Four.delta ≤ ∑ c, P11.Four.tv (P11.Four.target P11.Four.eta c) (P11.Four.localLaw μ f c)
+P11.Four.unique_dpp {Ω : Type} [Fintype Ω] {μ : Ω → ℝ} {c : P11.Four.Setting} {g : Ω → P11.Four.Pair}
+  (hp : ∀ (o : Ω), 0 ≤ μ o) (hm : ∑ o, μ o = 1) (h : P11.Four.witnesses μ g c) :
+  P11.Four.pm μ g = P11.Four.target P11.Four.eta c
+P11.FramePair.strong_iff {I V C D : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] [Fintype D]
+  [DecidableEq D] {E : V → V → Prop} {U : Matrix I V ℂ} {P : Matrix I C ℂ} {Q : Matrix I D ℂ} (h : P11.FramePair P Q)
+  (hU : P11.Rays E U) : P11.Compatible E (P11.kernel U P) ↔ P11.Compatible E (P11.kernel U Q)
+P11.Gap.alt_both : P11.Wedge.score (fun i => ↑(P11.Gap.weight i)) P11.Gap.altProfile = 6 + 8 / 195
+P11.Gap.alt_gap : P11.GapWitness P11.Gap.E 2 P11.Gap.altProfile P11.Gap.weight' 8 (8 / 195)
+P11.Gap.captured :
+  P11.Gap.p = ![1 / 2, 1 / 2, 1 / 2, 1 / 2, 81 / 130, 49 / 130, 25 / 26, 25 / 26, 121 / 130, 1733 / 2210, 9 / 10]
+P11.Gap.clique_cover {Y : Finset P11.Gap.V} (hy : P11.House.Clique P11.Gap.E Y) (hn : 3 ≤ Y.card) :
+  ∃ i, Y ⊆ P11.Gap.piece i
+P11.Gap.clique_number :
+  (∀ (A : Finset P11.Gap.V), P11.House.Clique P11.Gap.E A → A.card ≤ 4) ∧ ∃ A, P11.House.Clique P11.Gap.E A ∧ A.card = 4
+P11.Gap.edge_count : {ij | ij.1 < ij.2 ∧ P11.Gap.E ij.1 ij.2}.card = 19
+P11.Gap.induced_box {W : Type} [Fintype W] [DecidableEq W] (f : W → P11.Gap.V) (hf : Function.Injective f)
+  (hn : ¬Function.Surjective f) : P11.Slice.IntegralBoxes (P11.twins P11.Gap.E f)
+P11.Gap.lifted (r : ℕ) :
+  P11.GapWitness (P11.completeJoin P11.Gap.E fun i j => i ≠ j) (2 + r) (Sum.elim P11.Gap.p fun x => 1)
+    (Sum.elim P11.Gap.weight' fun x => 4) (8 + r * 4) (42 / 1105)
+P11.Gap.minimal (𝕜 : Type) [RCLike 𝕜] :
+  ¬P11.Slice.OneExact 𝕜 P11.Gap.E ∧
+    ¬P11.Slice.BothExact 𝕜 P11.Gap.E ∧
+      ¬P11.Slice.IntegralBoxes P11.Gap.E ∧
+        ∀ (A : Finset P11.Gap.V),
+          A ≠ Finset.univ →
+            have G := fun i j => P11.Gap.E ↑i ↑j;
+            P11.Slice.IntegralBoxes G ∧ P11.Slice.OneExact 𝕜 G ∧ P11.Slice.BothExact 𝕜 G
+P11.Gap.perfectGraph : P11.House.Perfect P11.Gap.E
+P11.Gap.placements {A : Finset P11.Gap.V} {p : P11.Gap.V → ℝ} (hp : ∀ (i : P11.Gap.V), p i ∈ P11.Arc.UnitInterval)
+  (ha : A ≠ Finset.univ) : ∃ z, P11.Arc.Covers P11.Gap.E A p z
+P11.Gap.proper_integral (A : Finset P11.Gap.V) (ha : A ≠ Finset.univ) :
+  P11.Slice.IntegralBoxes fun i j => P11.Gap.E ↑i ↑j
+P11.Gap.saturated : P11.Gap.total P11.Gap.p = 2
+P11.Gap.separated_both :
+  (∃ S, P11.Wedge.BiPaint P11.Gap.E 4 2 S ∧ ∑ i ∈ S, P11.Gap.weight i = 6) ∧
+    ∀ (S : Finset P11.Gap.V),
+      P11.Wedge.Budget P11.Gap.E 4 2 S →
+        ∑ i ∈ S, ↑(P11.Gap.weight i) + 42 / 1105 ≤ P11.Wedge.score (fun i => ↑(P11.Gap.weight i)) P11.Gap.p
+P11.Gap.verified : P11.GapWitness P11.Gap.E 2 P11.Gap.p P11.Gap.weight' 8 (42 / 1105)
+P11.Gap.zero_pattern (i j : P11.Gap.V) : P11.Gap.E i j ↔ P11.IntegerRay.pair (P11.Gap.u i) (P11.Gap.u j) = 0
+P11.GapWitness.ambient {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {k b : ℕ} {p : V → ℝ} {w : V → ℕ}
+  {g : ℝ} (h : P11.GapWitness E k p w b g) (J 𝕜 : Type) [Fintype J] [DecidableEq J] [RCLike 𝕜]
+  (hd : k + 2 ≤ Fintype.card J) :
+  p ∈ P11.Wedge.projective J 𝕜 E k ∧
+    p ∈ P11.Wedge.raw J 𝕜 E k ∧
+      p ∉ P11.Slice.hull (P11.Slice.Paint E k) ∧
+        p ∉ P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card J) k) ∧
+          p ∉ P11.Slice.hull (P11.Wedge.Budget E (Fintype.card J) k) ∧
+            P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card J) k) ⊂ (convexHull ℝ) (P11.Wedge.projective J 𝕜 E k) ∧
+              P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card J) k) ⊂ (convexHull ℝ) (P11.Wedge.raw J 𝕜 E k)
+P11.GapWitness.exact_frames {V I C : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Fintype C]
+  [DecidableEq C] {E : V → V → Prop} {k b : ℕ} {p : V → ℝ} {w : V → ℕ} {g : ℝ} (h : P11.GapWitness E k p w b g)
+  (hc : Fintype.card C = k) (hd : k + 2 ≤ Fintype.card I) :
+  ∃ U P,
+    P11.Rays E U ∧ P.conjTranspose * P = 1 ∧ P11.captured (U.conjTranspose * P) = p ∧ ¬P11.Compatible E (P11.kernel U P)
+P11.GapWitness.no_law {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {k b : ℕ} {p : V → ℝ} {w : V → ℕ}
+  {g : ℝ} (h : P11.GapWitness E k p w b g) :
+  ¬P11.Wedge.SubsetLaw (P11.Slice.Paint E k) p ∧
+    (∀ (d : ℕ), ¬P11.Wedge.SubsetLaw (P11.Wedge.BiPaint E d k) p) ∧ ∀ (d : ℕ), ¬P11.Wedge.Weighted E d k p
+P11.GapWitness.no_rounds {V C : Type} [Fintype V] [DecidableEq V] [Fintype C] [DecidableEq C] {E : V → V → Prop}
+  {k b : ℕ} {p : V → ℝ} {w : V → ℕ} {g : ℝ} (h : P11.GapWitness E k p w b g) (hc : Fintype.card C = k) : ¬P11.Rounds C E
+P11.GapWitness.not_ranked {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {k b : ℕ} {p : V → ℝ} {w : V → ℕ}
+  {g : ℝ} (h : P11.GapWitness E k p w b g) (r : V → ℕ) : ¬P11.Wedge.Ranked E r
+P11.GapWitness.raise {V : Type} {E : V → V → Prop} {k b : ℕ} {p : V → ℝ} {w : V → ℕ} {g : ℝ} [Fintype V] [DecidableEq V]
+  (D : Type) [Fintype D] [DecidableEq D] (h : P11.GapWitness E k p w b g) (r : ℕ) (hr : ∑ i, w i ≤ b + r) :
+  P11.GapWitness (P11.completeJoin E fun i j => i ≠ j) (k + Fintype.card D) (Sum.elim p fun x => 1)
+    (Sum.elim w fun x => r) (b + Fintype.card D * r) g
+P11.GapWitness.uniformize {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {k b : ℕ} {p : V → ℝ} {w : V → ℕ}
+  {g : ℝ} (h : P11.GapWitness E k p w b g) (m : ℕ) (hm : 0 < m) :
+  P11.GapWitness (P11.twins E Sigma.fst) k (p ∘ Sigma.fst) (fun x => 1) (m * b) (↑m * g)
+P11.GapWitness.vertex {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {k b : ℕ} {p : V → ℝ} {w : V → ℕ}
+  {g : ℝ} (h : P11.GapWitness E k p w b g) (𝕜 : Type) [RCLike 𝕜] (hd : k + 2 ≤ Fintype.card V) :
+  p ∈ P11.House.projective 𝕜 E k ∧
+    p ∈ P11.House.raw 𝕜 E k ∧
+      p ∉ P11.Slice.hull (P11.Slice.Paint E k) ∧
+        p ∉ P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card V) k) ∧
+          p ∉ P11.Slice.hull (P11.Wedge.Budget E (Fintype.card V) k) ∧
+            P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card V) k) ⊂ (convexHull ℝ) (P11.House.projective 𝕜 E k) ∧
+              P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card V) k) ⊂ (convexHull ℝ) (P11.House.raw 𝕜 E k)
+P11.Growth.equality {V C : Type} {E : V → V → Prop} [DecidableEq V] [Fintype C] [DecidableEq C] {B : Finset (Finset V)}
+  [Fintype V] (g : P11.Growth E Finset.univ B) (hl : ∀ (v : V), ¬E v v) (d : V → ℝ) (b : ℝ) :
+  P11.CaptureUpper C E d b ↔ P11.Upper C E d b
+P11.Growth.rounds {V : Type} {E : V → V → Prop} [DecidableEq V] {B : Finset (Finset V)} [Fintype V]
+  (g : P11.Growth E Finset.univ B) (C : Type) [Fintype C] [DecidableEq C] : P11.Rounds C E
+P11.Growth.strong {C I V : Type} [Fintype C] [DecidableEq C] [Fintype I] [DecidableEq I] [DecidableEq V]
+  {E : V → V → Prop} {U : Matrix I V ℂ} {P : Matrix I C ℂ} {B : Finset (Finset V)} [Fintype V]
+  (g : P11.Growth E Finset.univ B) (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1)
+  (hc : ∀ (X : Finset V), P11.Clique E X → ∃ Y ∈ B, X ⊆ Y) :
+  ∃ Ω x μ σ, P11.Law E (P11.captured (U.conjTranspose * P)) μ σ ∧ P11.Strong E (P11.kernel U P) μ σ
+P11.Handle.upper {V : Type} {G : V → V → Prop} {p : V → ℝ} (hp : p ∈ P11.Handle.theta G) : p ∈ P11.Slice.cliqueBox G 1
+P11.House.anchor_slice {K L : Type} [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] (𝕜 : Type) [RCLike 𝕜]
+  (f : L ↪ K) (p : P11.House.V K L → ℝ) (hb : ∀ (i : K), p (P11.House.axis i) = 1) (ha : p P11.House.anchor = 1) :
+  (p ∈ P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K) ↔
+      (∀ (l : L), 0 ≤ p (P11.House.tip l) ∧ p (P11.House.tip l) ≤ 1) ∧ ∃ l, p (P11.House.tip l) = 0) ∧
+    (p ∈ P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K) ↔
+      p ∈ P11.House.projective 𝕜 (P11.House.Adj f) (Fintype.card K))
+P11.House.clique_bound {W : Type} [Fintype W] [DecidableEq W] {G : W → W → Prop} {k : ℕ} {p : W → ℝ} {𝕜 : Type}
+  [RCLike 𝕜] (hp : p ∈ P11.House.raw 𝕜 G k) {C : Finset W} (hC : P11.House.Clique G C) : ∑ i ∈ C, p i ≤ ↑k
+P11.House.complement_nonconvex {W : Type} [Fintype W] [DecidableEq W] {G : W → W → Prop} {𝕜 : Type} [RCLike 𝕜] {k : ℕ}
+  (hk : k ≤ Fintype.card W) (h : ¬Convex ℝ (P11.House.raw 𝕜 G k)) : ¬Convex ℝ (P11.House.raw 𝕜 G (Fintype.card W - k))
+P11.House.convexHull_omissions {W : Type} [DecidableEq W] [Fintype W] {k : ℕ} {T : Finset W} {B : Set (W → ℝ)}
+  (hc : T.card = k + 1) (h : ∀ i ∈ T, ∀ S ⊆ Finset.univ.erase i, P11.House.binary S ∈ B) :
+  P11.House.cut k T ⊆ (convexHull ℝ) B
+P11.House.energy_young {𝕜 J : Type} [RCLike 𝕜] [Fintype J] {M : Matrix J J 𝕜} (hM : M.PosSemidef) (x y : J → 𝕜)
+  (s : ℝ) : s * P11.House.energy M (x - y) ≤ (s + 1) * (s * P11.House.energy M x + P11.House.energy M y)
+P11.House.five_vertex_house :
+  have G := P11.House.Adj (Fin.castLEEmb (le_refl 2));
+  Fintype.card (P11.House.V (Fin 2) (Fin 2)) = 5 ∧ P11.House.Perfect G ∧ ¬Convex ℝ (P11.House.raw ℝ G 2)
+P11.House.frame_projection {𝕜 J K : Type} [RCLike 𝕜] [Fintype J] [DecidableEq J] [Fintype K] [DecidableEq K]
+  {M : Matrix J J 𝕜} (hp : M.PosSemidef) (hc : (1 - M).PosSemidef) (ht : M.trace = ↑(Fintype.card K)) (B : Matrix J K 𝕜)
+  (hB : B.conjTranspose * B = 1) (hf : ∀ (i : K), ((star fun j => B j i) ⬝ᵥ M.mulVec fun j => B j i) = 1) :
+  M = B * B.conjTranspose
+P11.House.joined_house (𝕜 : Type) [RCLike 𝕜] (k : ℕ) (hk : 2 ≤ k) :
+  have G := P11.House.Adj (Fin.castLEEmb hk);
+  Fintype.card (P11.House.V (Fin k) (Fin 2)) = k + 3 ∧
+    (∀ (v w : P11.House.V (Fin k) (Fin 2)), G v w → G w v) ∧
+      (∀ (v : P11.House.V (Fin k) (Fin 2)), ¬G v v) ∧
+        P11.House.Perfect G ∧ ¬Convex ℝ (P11.House.raw 𝕜 G k) ∧ ¬Convex ℝ (P11.House.projective 𝕜 G k)
+P11.House.lowerHull_omissions {W : Type} [DecidableEq W] [Fintype W] {k : ℕ} {T : Finset W} {B : Set (W → ℝ)}
+  (hc : T.card = k + 1) (h : ∀ i ∈ T, P11.House.binary (Finset.univ.erase i) ∈ B) :
+  P11.House.cut k T ⊆ P11.House.lowerHull B
+P11.House.midpoint_budget {𝕜 K L : Type} [RCLike 𝕜] [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] {f : L ↪ K}
+  {p : P11.House.V K L → ℝ} (h : p ∈ P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K)) {ε : ℝ} (he : 0 ≤ ε) {i j : L}
+  (hij : i ≠ j) (hp : ∀ (v : P11.House.V K L), P11.House.mid i j v - ε ≤ p v) :
+  1 ≤ (2 * ↑(Fintype.card K) + 6 + 4 * √2) * ε
+P11.House.midpoint_gap {𝕜 K L : Type} [RCLike 𝕜] [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] {f : L ↪ K}
+  {p : P11.House.V K L → ℝ} (h : p ∈ P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K)) {i j : L} (hij : i ≠ j) :
+  ∃ v, 1 / (2 * ↑(Fintype.card K) + 12) < P11.House.mid i j v - p v
+P11.House.nonconvex {K L : Type} [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] (𝕜 : Type) [RCLike 𝕜]
+  (f : L ↪ K) {i j : L} (hij : i ≠ j) :
+  ¬Convex ℝ (P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K)) ∧
+    ¬Convex ℝ (P11.House.projective 𝕜 (P11.House.Adj f) (Fintype.card K))
+P11.House.obstruction {𝕜 J K : Type} [RCLike 𝕜] [Fintype J] [DecidableEq J] [Fintype K] [DecidableEq K]
+  {M : Matrix J J 𝕜} (hp : M.PosSemidef) (hc : (1 - M).PosSemidef) (ht : M.trace = ↑(Fintype.card K)) (b : K → J → 𝕜)
+  (a : J → 𝕜) (x : K → J → 𝕜) (hb : ∀ (i j : K), star (b i) ⬝ᵥ b j = if i = j then 1 else 0)
+  (hbf : ∀ (i : K), star (b i) ⬝ᵥ M.mulVec (b i) = 1) (ha : star a ⬝ᵥ a = 1) (haf : star a ⬝ᵥ M.mulVec a = 1)
+  (hxa : ∀ (i : K), star (x i) ⬝ᵥ a = 0) (hxb : ∀ (i j : K), i ≠ j → star (b j) ⬝ᵥ x i = 0) :
+  ∃ i, star (x i) ⬝ᵥ M.mulVec (x i) = 0
+P11.House.open_chord_missing {K L : Type} [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] (𝕜 : Type) [RCLike 𝕜]
+  (f : L ↪ K) {i j : L} (hij : i ≠ j) {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (hst : s + t = 1) :
+  s • P11.House.endpoint i + t • P11.House.endpoint j ∉ P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K)
+P11.House.perfect {K L : Type} (f : L ↪ K) : P11.House.Perfect (P11.House.Adj f)
+P11.House.perfect_binary {W : Type} [Fintype W] [DecidableEq W] {G : W → W → Prop} {k : ℕ} (𝕜 : Type) [RCLike 𝕜]
+  (hG : P11.House.Perfect G) (S : Finset W) (hk : k ≤ Fintype.card W) (hS : ∀ C ⊆ S, P11.House.Clique G C → C.card ≤ k)
+  (hT : ∀ D ⊆ Finset.univ \ S, P11.House.Clique G D → D.card ≤ Fintype.card W - k) :
+  P11.House.binary S ∈ P11.House.projective 𝕜 G k
+P11.House.sole_hull {W : Type} [Fintype W] [DecidableEq W] {G : W → W → Prop} {k : ℕ} {T : Finset W} (𝕜 : Type)
+  [RCLike 𝕜] (hG : P11.House.Perfect G) (hT : P11.House.Sole G k T) (hn : 2 * k + 1 ≤ Fintype.card W) {B : Set (W → ℝ)}
+  (hsub : P11.House.projective 𝕜 G k ⊆ B) (hsup : B ⊆ P11.House.raw 𝕜 G k) : (convexHull ℝ) B = P11.House.cut k T
+P11.House.sole_hull_iff {W : Type} [Fintype W] [DecidableEq W] {G : W → W → Prop} {k : ℕ} {T : Finset W} (𝕜 : Type)
+  [RCLike 𝕜] (hG : P11.House.Perfect G) (hT : P11.House.Sole G k T) {B : Set (W → ℝ)}
+  (hsub : P11.House.projective 𝕜 G k ⊆ B) (hsup : B ⊆ P11.House.raw 𝕜 G k) :
+  (convexHull ℝ) B = P11.House.cut k T ↔ 2 * k + 1 ≤ Fintype.card W
+P11.House.sole_lower_hull {W : Type} [Fintype W] [DecidableEq W] {G : W → W → Prop} {k : ℕ} {T : Finset W} (𝕜 : Type)
+  [RCLike 𝕜] (hG : P11.House.Perfect G) (hT : P11.House.Sole G k T) {B : Set (W → ℝ)}
+  (hsub : P11.House.projective 𝕜 G k ⊆ B) (hsup : B ⊆ P11.House.raw 𝕜 G k) : P11.House.lowerHull B = P11.House.cut k T
+P11.House.some_tip_zero {K L : Type} [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] {𝕜 : Type} [RCLike 𝕜]
+  {f : L ↪ K} {p : P11.House.V K L → ℝ} (hp : p ∈ P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K))
+  (hb : ∀ (i : K), p (P11.House.axis i) = 1) (ha : p P11.House.anchor = 1) : ∃ l, p (P11.House.tip l) = 0
+P11.House.squared_overlap {𝕜 J : Type} [RCLike 𝕜] [Fintype J] (a b c : J → 𝕜) (ha : star a ⬝ᵥ a = 1)
+  (hb : star b ⬝ᵥ b = 1) (hc : star c ⬝ᵥ c = 1) (hbc : star b ⬝ᵥ c = 0) : ‖star a ⬝ᵥ b‖ ^ 2 + ‖star a ⬝ᵥ c‖ ^ 2 ≤ 1
+P11.House.star_hull {K : Type} [Fintype K] [DecidableEq K] (𝕜 : Type) [RCLike 𝕜] (f : K ↪ K) :
+  (convexHull ℝ) (P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K)) =
+      P11.House.cut (Fintype.card K) (P11.House.mainClique f) ∧
+    (convexHull ℝ) (P11.House.projective 𝕜 (P11.House.Adj f) (Fintype.card K)) =
+      P11.House.cut (Fintype.card K) (P11.House.mainClique f)
+P11.House.star_lower_hull {K L : Type} [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] (𝕜 : Type) [RCLike 𝕜]
+  (f : L ↪ K) :
+  P11.House.lowerHull (P11.House.raw 𝕜 (P11.House.Adj f) (Fintype.card K)) =
+      P11.House.cut (Fintype.card K) (P11.House.mainClique f) ∧
+    P11.House.lowerHull (P11.House.projective 𝕜 (P11.House.Adj f) (Fintype.card K)) =
+        P11.House.cut (Fintype.card K) (P11.House.mainClique f) ∧
+      IsClosed (P11.House.cut (Fintype.card K) (P11.House.mainClique f))
+P11.House.tilted_projective {K L : Type} [Fintype K] [DecidableEq K] [Fintype L] [DecidableEq L] (𝕜 : Type) [RCLike 𝕜]
+  (f : L ↪ K) (p : P11.House.V K L → ℝ) (hb : ∀ (i : K), p (P11.House.axis i) = 1) (ha : p P11.House.anchor = 1)
+  (h : ∀ (l : L), 0 ≤ p (P11.House.tip l) ∧ p (P11.House.tip l) ≤ 1) (hz : ∃ l, p (P11.House.tip l) = 0) :
+  p ∈ P11.House.projective 𝕜 (P11.House.Adj f) (Fintype.card K)
+P11.House.trace_budget {𝕜 J K : Type} [RCLike 𝕜] [Fintype J] [DecidableEq J] [Fintype K] [DecidableEq K]
+  {M : Matrix J J 𝕜} (hM : M.PosSemidef) (u : K → J → 𝕜)
+  (hu : ∀ (i j : K), star (u i) ⬝ᵥ u j = if i = j then 1 else 0) : ∑ i, P11.House.energy M (u i) ≤ RCLike.re M.trace
+P11.House.two_ray_budget {𝕜 J : Type} [RCLike 𝕜] [Fintype J] [DecidableEq J] {M : Matrix J J 𝕜}
+  (hM : (1 - M).PosSemidef) (a b : J → 𝕜) (ha : star a ⬝ᵥ a = 1) (hb : star b ⬝ᵥ b = 1) (hs : ‖star a ⬝ᵥ b‖ ^ 2 ≤ 1 / 2)
+  {ε : ℝ} (he : 0 ≤ ε) (hfa : 1 - ε ≤ P11.House.energy M a) (hfb : 1 - ε ≤ P11.House.energy M b) :
+  ∃ v,
+    star v ⬝ᵥ v = 1 ∧
+      star a ⬝ᵥ v = 0 ∧
+        (∀ (u : J → 𝕜), star u ⬝ᵥ a = 0 → star u ⬝ᵥ b = 0 → star u ⬝ᵥ v = 0) ∧
+          2 - (4 + 2 * √2) * ε ≤ P11.House.energy M a + P11.House.energy M v
+P11.IndependentRows.rounded {V I C : Type} [Fintype I] [Fintype C] [DecidableEq C] {E : V → V → Prop} {U : Matrix I V ℂ}
+  {P : Matrix I C ℂ} [Fintype V] (h : P11.IndependentRows E U) (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1) :
+  P11.Rounded C E (P11.captured (U.conjTranspose * P))
+P11.Integral.EqualMass.decompose {X : Type} [Fintype X] [DecidableEq X] {k : ℝ} {f : X → X → ℝ}
+  (h : P11.Integral.EqualMass k f) (hk : 0 ≤ k) : P11.Integral.Decomposition f k
+P11.Integral.perfect_matching {X : Type} [DecidableEq X] {E : X → X → Prop} [Fintype X]
+  (h : P11.Integral.Cuts E Finset.univ Finset.univ) : ∃ f, ∀ (x : X), E x (f x)
+P11.Law.old_bound {I V W C D Ω : Type} [Fintype I] [Fintype C] [Fintype D] {E : V → V → Prop} {F : W → W → Prop}
+  {e : V → W} [Fintype Ω] {μ : Ω → ℝ} {σ : Ω → W → Option D} {p : W → ℝ} (h : P11.Law F p μ σ)
+  (he : Function.Injective e) (hsize : Fintype.card C + Fintype.card D = Fintype.card I)
+  (hc : ∀ (X : Finset V), P11.Clique E X → ∃ Y, P11.Clique F Y ∧ Y.card = Fintype.card I ∧ ∀ x ∈ X, e x ∈ Y)
+  (hs : ∀ (Y : Finset W), P11.Clique F Y → Y.card = Fintype.card I → ∑ v ∈ Y, p v = ↑(Fintype.card D)) {o : Ω}
+  (ho : 0 < μ o) : P11.Obeys C E fun v => P11.opposite (σ o (e v))
+P11.Law.plus {I V C Ω : Type} (D : Type) [Fintype D] [DecidableEq D] [Fintype I] [Fintype C] [Fintype Ω]
+  {E : V → V → Prop} {U : Matrix I V ℂ} {P : Matrix I C ℂ} {μ : Ω → ℝ} {σ : Ω → V → Option C}
+  (h : P11.Law E (P11.captured (U.conjTranspose * P)) μ σ) :
+  P11.Law (P11.plus D E) (P11.captured ((P11.extendM D U).conjTranspose * P11.extendM D P)) μ (P11.extraColors D σ)
+P11.Law.rank_one {V I C Ω : Type} [Fintype I] [Fintype C] {E : V → V → Prop} {U : Matrix I V ℂ} {P : Matrix I C ℂ}
+  [Fintype Ω] {μ : Ω → ℝ} {σ : Ω → V → Option Unit} (h : P11.Law E (P11.captured (U.conjTranspose * P)) μ σ)
+  (hr : Fintype.card C ≤ 1) : P11.Strong E (P11.kernel U P) μ σ
+P11.Law.saturated {W D Ω : Type} [Fintype D] {F : W → W → Prop} [Fintype Ω] {μ : Ω → ℝ} {σ : Ω → W → Option D}
+  {p : W → ℝ} (h : P11.Law F p μ σ) {S : Finset W} (hc : P11.Clique F S) (hn : ∑ v ∈ S, p v = ↑(Fintype.card D)) {o : Ω}
+  (ho : 0 < μ o) : ∑ v ∈ S, P11.select (σ o v) = ↑(Fintype.card D)
+P11.Mark.attach {I X Y Ω C : Type} [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+  [Fintype C] [DecidableEq C] [Fintype Ω] {P : Matrix I C ℂ} {U : Matrix I X ℂ} {μ : Ω → ℝ} {σ : Ω → X → Option C}
+  (h : P11.Mark P U μ σ) (hμ : ∀ (o : Ω), 0 ≤ μ o) (W : Matrix I Y ℂ) (hU : U.conjTranspose * U = 1)
+  (hW : W.conjTranspose * W = 1) (hP : P.conjTranspose * P = 1) :
+  ∃ w τ,
+    (∀ (z : Ω × (C → Y ⊕ I)), 0 ≤ w z) ∧
+      P11.Push w Prod.fst μ ∧
+        P11.Mark P W w τ ∧
+          ∀ (z : Ω × (C → Y ⊕ I)),
+            0 < w z →
+              ∀ (x : X) (y : Y),
+                ((∀ (i : I), U i x = W i y) → σ z.1 x = τ z y) ∧
+                  ∀ (a : C), σ z.1 x = some a → τ z y = some a → (U.conjTranspose * W) x y ≠ 0
+P11.Mark.inclusion {X C Ω I : Type} [Fintype X] [DecidableEq X] [Fintype C] [DecidableEq C] [Fintype I] [DecidableEq I]
+  [Fintype Ω] {P : Matrix I C ℂ} {U : Matrix I X ℂ} {μ : Ω → ℝ} {σ : Ω → X → Option C} (hm : P11.Mark P U μ σ)
+  (hμ : ∀ (o : Ω), 0 ≤ μ o) (hU : U.conjTranspose * U = 1) (hP : P.conjTranspose * P = 1) :
+  P11.Determinantal μ (fun o x => P11.select (σ o x)) (P11.kernel U P)
+P11.Perfect.graft {V W : Type} [DecidableEq V] [DecidableEq W] {E : V → V → Prop} [Fintype V] (h : P11.Perfect E)
+  {A : W → Finset V} (hA : ∀ (i : W), P11.Clique E (A i)) : P11.Perfect (P11.graft E A)
+P11.Perfect.integer_round {V : Type} {E : V → V → Prop} [Fintype V] (h : P11.Perfect E) (m : V → ℕ) (n : ℕ) (hn : 0 < n)
+  (hs : ∀ (T : Finset V), P11.Clique E T → ∑ v ∈ T, m v ≤ n) : P11.Rounded Unit E fun v => ↑(m v) / ↑n
+P11.Perfect.multicolor {V : Type} {E : V → V → Prop} [Fintype V] (h : P11.Perfect E) (m : V → ℕ) (n : ℕ)
+  (hs : ∀ (T : Finset V), P11.Clique E T → ∑ v ∈ T, m v ≤ n) :
+  ∃ g, (∀ (v : V), Function.Injective (g v)) ∧ ∀ (v w : V), E v w → ∀ (i : Fin (m v)) (j : Fin (m w)), g v i ≠ g w j
+P11.Perfect.rank_one {V C : Type} [Fintype C] {E : V → V → Prop} [Fintype V] [DecidableEq C] (h : P11.Perfect E)
+  (hr : Fintype.card C ≤ 1) : P11.Rounds C E
+P11.Perfect.rank_or_corank {V I C : Type} [Fintype I] [Fintype C] {E : V → V → Prop} {U : Matrix I V ℂ}
+  {P : Matrix I C ℂ} [Fintype V] [DecidableEq C] (h : P11.Perfect E) (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1)
+  (hr : Fintype.card C ≤ 1 ∨ Fintype.card I ≤ Fintype.card C + 1) :
+  ∃ Ω x μ σ, P11.Law E (P11.captured (U.conjTranspose * P)) μ σ ∧ P11.Strong E (P11.kernel U P) μ σ
+P11.Perfect.replicate {V W : Type} [DecidableEq W] {E : V → V → Prop} (h : P11.Perfect E) (f : W → V) :
+  P11.Perfect (P11.copies E f)
+P11.Perfect.stable_iff {V : Type} [Fintype V] {E : V → V → Prop} {p : V → ℝ} (h : P11.Perfect E) :
+  P11.Rounded Unit E p ↔ (∀ (v : V), 0 ≤ p v) ∧ ∀ (T : Finset V), P11.Clique E T → ∑ v ∈ T, p v ≤ 1
+P11.Phase.autocorrelation {V I : Type} [Fintype I] [DecidableEq I] {G : V → Bool → P11.Phase.Mat I}
+  (hG : ∀ (i : V), P11.Phase.Split (G i)) (s : List V) (h : P11.Phase.Vec I) (w : V → ℝ) (φ : ℝ → ℝ) :
+  (P11.Phase.twiceSum (P11.Phase.histories s) fun u v =>
+      φ (P11.Phase.score w u - P11.Phase.score w v) * P11.Phase.ip (P11.Phase.vec G h u) (P11.Phase.vec G h v)) =
+    φ 0 * P11.energy h
+P11.Phase.bound_by_support {T I : Type} [Fintype I] (l : List T) (x : T → ℝ) (a : T → P11.Phase.Vec I) (M : ℝ)
+  (h : (P11.Phase.twiceSum l fun i j => |x i - x j| * P11.Phase.ip (a i) (a j)) = 0) (hM : ∀ i ∈ l, a i ≠ 0 → x i ≤ M) :
+  (P11.Phase.accum l fun i => x i * P11.Phase.ip (a i) (P11.Phase.accum l a)) ≤ M * P11.energy (P11.Phase.accum l a)
+P11.Phase.history_witness {V I : Type} [Fintype I] [DecidableEq I] {G : V → Bool → P11.Phase.Mat I}
+  (hG : ∀ (i : V), P11.Phase.Split (G i)) (s : List V) {h : P11.Phase.Vec I} (hn : P11.energy h = 1) (w : V → ℝ) :
+  ∃ l ∈ P11.Phase.histories s,
+    P11.Phase.vec G h l ≠ 0 ∧
+      (P11.Phase.accum s fun i => w i * P11.Phase.ip (Matrix.mulVec (G i true) h) h) ≤ P11.Phase.score w l
+P11.Phase.ordered_support {V I C : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Fintype C]
+  [DecidableEq C] {E R : V → V → Prop} (ht : ∀ (i j k : V), R i j → R j k → R i k) (he : ∀ (i j : V), R i j → ¬E i j)
+  (s : List V) (ho : List.Pairwise (fun i j => E i j ∨ R i j) s) (hn : s.Nodup) (ha : ∀ (i : V), i ∈ s)
+  {U : Matrix I V ℂ} (hu : P11.Rays E U) {P : Matrix I C ℂ} (hp : P.conjTranspose * P = 1) (w : V → ℝ) :
+  ∃ S,
+    (∀ (T : Finset V),
+        P11.House.Clique E T → (T ∩ S).card ≤ Fintype.card C ∧ Fintype.card C + (T \ S).card ≤ Fintype.card I) ∧
+      ∑ v, w v * P11.captured (U.conjTranspose * P) v ≤ ∑ v ∈ S, w v
+P11.Phase.slack {T I : Type} [Fintype I] (l : List T) (x : T → ℝ) (a : T → P11.Phase.Vec I) (M : ℝ)
+  (h : (P11.Phase.twiceSum l fun i j => |x i - x j| * P11.Phase.ip (a i) (a j)) = 0) :
+  (M * P11.energy (P11.Phase.accum l a) - P11.Phase.accum l fun i => x i * P11.Phase.ip (a i) (P11.Phase.accum l a)) =
+    P11.Phase.twiceSum l fun i j => min (M - x i) (M - x j) * P11.Phase.ip (a i) (a j)
+P11.Phase.supported_bound {V I : Type} [Fintype I] [DecidableEq I] {G : V → Bool → P11.Phase.Mat I}
+  (hG : ∀ (i : V), P11.Phase.Split (G i)) (s : List V) (h : P11.Phase.Vec I) (w : V → ℝ) (M : ℝ)
+  (hM : ∀ l ∈ P11.Phase.histories s, P11.Phase.vec G h l ≠ 0 → P11.Phase.score w l ≤ M) :
+  (P11.Phase.accum s fun i => w i * P11.Phase.ip (Matrix.mulVec (G i true) h) h) ≤ M * P11.energy h
+P11.Poset.comparable_box {V C : Type} [PartialOrder V] [Fintype V] [Fintype C] : P11.BoxExact C P11.Poset.co
+P11.Poset.comparable_rounds {V C : Type} [PartialOrder V] [Fintype V] [Fintype C] [DecidableEq C] :
+  P11.Rounds C P11.Poset.co
+P11.Poset.pack_iff {V C : Type} [PartialOrder V] [Fintype V] [Fintype C] {p : V → ℝ} :
+  P11.Rounded C P11.Poset.inco p ↔
+    (∀ (v : V), 0 ≤ p v ∧ p v ≤ 1) ∧ ∀ (S : Finset V), P11.Clique P11.Poset.inco S → ∑ v ∈ S, p v ≤ ↑(Fintype.card C)
+P11.Poset.rounds {V C : Type} [PartialOrder V] [Fintype V] [Fintype C] [DecidableEq C] : P11.Rounds C P11.Poset.inco
+P11.Rays.bessel {I V C : Type} {E : V → V → Prop} [Fintype I] [Fintype C] [DecidableEq C] {U : Matrix I V ℂ}
+  {P : Matrix I C ℂ} (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1) {X : Finset V} (hX : P11.Clique E X) :
+  ∑ v ∈ X, P11.captured (U.conjTranspose * P) v ≤ ↑(Fintype.card C)
+P11.Rays.box {I V C : Type} {E : V → V → Prop} [Fintype I] [Fintype C] [DecidableEq C] {U : Matrix I V ℂ}
+  {P : Matrix I C ℂ} (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1) (v : V) :
+  0 ≤ P11.captured (U.conjTranspose * P) v ∧ P11.captured (U.conjTranspose * P) v ≤ 1
+P11.Rays.full_clique {I V C : Type} [Fintype I] [Fintype C] {E : V → V → Prop} [DecidableEq C] {U : Matrix I V ℂ}
+  (hU : P11.Rays E U) {P : Matrix I C ℂ} (hP : P.conjTranspose * P = 1) {S : Finset V} (hc : P11.Clique E S)
+  (hn : S.card = Fintype.card I) : ∑ v ∈ S, P11.captured (U.conjTranspose * P) v = ↑(Fintype.card C)
+P11.RespectsStar.strong_ambient {𝕜 I C V D : Type} [RCLike 𝕜] {ι : 𝕜 →+* ℂ} [Fintype I] [DecidableEq I] [Fintype C]
+  [DecidableEq C] [Fintype D] [DecidableEq D] {U : Matrix I V 𝕜} {A : Matrix I C 𝕜} {E : V → V → Prop}
+  (hι : P11.RespectsStar ι) (hU : P11.Rays E (U.map ⇑ι)) (hA : A.conjTranspose * A = 1)
+  (hsize : Fintype.card C + Fintype.card D = Fintype.card I) :
+  ∃ B,
+    P11.FramePair A B ∧
+      (P11.Compatible E (P11.kernel (U.map ⇑ι) (A.map ⇑ι)) ↔ P11.Compatible E (P11.kernel (U.map ⇑ι) (B.map ⇑ι)))
+P11.Rounds.common_max {V C : Type} [Fintype V] [Fintype C] [DecidableEq C] {E : V → V → Prop} (h : P11.Rounds C E)
+  (hl : ∀ (v : V), ¬E v v) (d : V → ℝ) :
+  ∃ σ U P,
+    P11.Proper E σ ∧
+      P11.Rays E U ∧
+        P.conjTranspose * P = 1 ∧
+          P11.value d σ = ∑ v, d v * P11.captured (U.conjTranspose * P) v ∧
+            P11.Upper C E d (P11.value d σ) ∧ P11.CaptureUpper C E d (P11.value d σ)
+P11.Rounds.iff_real {V C : Type} [Fintype V] [Fintype C] [DecidableEq C] {E : V → V → Prop} (h : P11.Rounds C E)
+  (hl : ∀ (v : V), ¬E v v) (d : V → ℝ) (b : ℝ) : P11.RealUpper C E d b ↔ P11.Upper C E d b
+P11.SDD.factor {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {M : Matrix V V ℂ} (h : M.IsHermitian)
+  (hl : ∀ (i : V), ¬E i i) (hz : ∀ (i j : V), E i j → M i j = 0) (hu : ∀ (i : V), M i i = 1) {s : V → ℝ}
+  (hs : P11.SDD.Dominant M s) : P11.Factors E M
+P11.SDD.rounded {V : Type} [DecidableEq V] [Fintype V] {E : V → V → Prop} {I C : Type} [Fintype I] [Fintype C]
+  [DecidableEq C] {U : Matrix I V ℂ} {P : Matrix I C ℂ} (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1) {s : V → ℝ}
+  (h : P11.SDD.Dominant (U.conjTranspose * U) s) : P11.Rounded C E (P11.captured (U.conjTranspose * P))
+P11.Slice.IntegralBoxes.between {V J 𝕜 : Type} [Fintype V] [DecidableEq V] [Fintype J] [DecidableEq J] [RCLike 𝕜]
+  {G : V → V → Prop} {k : ℕ} (h : P11.Slice.IntegralBoxes G) (hk : k ≤ Fintype.card J) {D : Set (V → ℝ)}
+  (hL : P11.Wedge.projective J 𝕜 G k ⊆ D) (hU : D ⊆ P11.Wedge.raw J 𝕜 G k) :
+  (convexHull ℝ) D = P11.Slice.hull (P11.Wedge.BiPaint G (Fintype.card J) k)
+P11.Slice.ambient_transfer {V : Type} [Fintype V] [DecidableEq V] {G : V → V → Prop} {k : ℕ} (𝕜 : Type) [RCLike 𝕜]
+  (hl : ∀ (v : V), ¬G v v) (hk : k ≤ Fintype.card V) (B : Set (V → ℝ)) (hL : P11.House.projective 𝕜 G k ⊆ B)
+  (hU : B ⊆ P11.House.raw 𝕜 G k) (hA : P11.House.raw 𝕜 G k ⊆ P11.Slice.hull (P11.Slice.Paint G k))
+  (hC : P11.House.raw 𝕜 G (Fintype.card V - k) ⊆ P11.Slice.hull (P11.Slice.Paint G (Fintype.card V - k))) :
+  (convexHull ℝ) B =
+    {p | p ∈ P11.Slice.hull (P11.Slice.Paint G k) ∧ 1 - p ∈ P11.Slice.hull (P11.Slice.Paint G (Fintype.card V - k))}
+P11.Slice.one_budget_exact {V : Type} [Fintype V] [DecidableEq V] {G : V → V → Prop} {k l : ℕ} (hg : P11.Perfect G)
+  (h : k ≤ 1 ∨ l ≤ 1) : P11.Slice.hull (P11.Slice.jointPaint G k l) = P11.Slice.bothBox G k l
+P11.Slice.paint_two_sided {V : Type} [Fintype V] [DecidableEq V] {G : V → V → Prop} {k : ℕ} (hl : ∀ (v : V), ¬G v v)
+  {l : ℕ} (hd : Fintype.card V ≤ k + l) :
+  (P11.Slice.hull fun S => P11.Slice.Paint G k S ∧ P11.Slice.Paint G l Sᶜ) =
+    {p | p ∈ P11.Slice.hull (P11.Slice.Paint G k) ∧ 1 - p ∈ P11.Slice.hull (P11.Slice.Paint G l)}
+P11.Slice.raw_both_box {V J 𝕜 : Type} [Fintype J] [DecidableEq J] [RCLike 𝕜] {G : V → V → Prop} {k : ℕ} {p : V → ℝ}
+  (h : p ∈ P11.Wedge.raw J 𝕜 G k) : p ∈ P11.Slice.bothBox G k (Fintype.card J - k)
+P11.Slice.truncation {V : Type} [Fintype V] [DecidableEq V] {F : Finset V → Prop} {k : ℕ}
+  (hF : ∀ (S : Finset V), S.card = k → F S) {p : V → ℝ} (hp : p ∈ P11.Slice.hull F) (hs : ↑k ≤ ∑ i, p i) :
+  p ∈ P11.Slice.hull fun S => F S ∧ k ≤ S.card
+P11.Slice.two_sided {V : Type} [Fintype V] [DecidableEq V] {F G : Finset V → Prop} {k l : ℕ}
+  (hk : Fintype.card V ≤ k + l) (hF : ∀ (S : Finset V), S.card ≤ k → F S) (hG : ∀ (S : Finset V), S.card ≤ l → G S) :
+  (P11.Slice.hull fun S => F S ∧ G Sᶜ) = {p | p ∈ P11.Slice.hull F ∧ 1 - p ∈ P11.Slice.hull G}
+P11.Strong.obeys {I V C D Ω : Type} [Fintype I] [Fintype C] [Fintype Ω] {μ : Ω → ℝ} {σ : Ω → V → Option D}
+  {E : V → V → Prop} {U : Matrix I V ℂ} {P : Matrix I C ℂ} (h : P11.Strong E (P11.kernel U P) μ σ)
+  (hp : ∀ (o : Ω), 0 ≤ μ o) {o : Ω} (ho : 0 < μ o) : P11.Obeys C E (σ o)
+P11.Strong.rounding {I V C D Ω : Type} [Fintype I] [Fintype C] [Fintype Ω] {μ : Ω → ℝ} {σ : Ω → V → Option D}
+  {E : V → V → Prop} {U : Matrix I V ℂ} {P : Matrix I C ℂ} [Fintype V] (h : P11.Strong E (P11.kernel U P) μ σ)
+  (hg : P11.Perfect E) (hp : ∀ (o : Ω), 0 ≤ μ o) (hm : ∑ o, μ o = 1) :
+  ∃ τ, P11.Law E (P11.captured (U.conjTranspose * P)) μ τ ∧ P11.Strong E (P11.kernel U P) μ τ
+P11.Ten.Small.cut {S : Finset P11.Ten.V} (h : P11.Ten.Small S) : S.card ≤ 7
+P11.Ten.all_middle_ranks {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 0 < m) (J 𝕜 : Type) [Fintype J] [DecidableEq J] [RCLike 𝕜]
+  (hd : k + 2 ≤ Fintype.card J) :
+  have G := P11.Ten.adj (k - 2) m;
+  have x := P11.Ten.q (k - 2) m;
+  Fintype.card (P11.Ten.Family (k - 2) m) = m * (3 * k + 4) ∧
+    P11.House.Perfect G ∧
+      (∀ (i j : (v : P11.Ten.Ext (k - 2)) × Fin (P11.Ten.count (k - 2) m v)), G i j ↔ G j i) ∧
+        (∀ (i : (v : P11.Ten.Ext (k - 2)) × Fin (P11.Ten.count (k - 2) m v)), ¬G i i) ∧
+          x ∈ P11.Wedge.projective J 𝕜 G k ∧
+            (∀ (S : Finset ((v : P11.Ten.Ext (k - 2)) × Fin (P11.Ten.count (k - 2) m v))),
+                P11.Slice.Paint G k S → S.card ≤ m * (3 * k + 1)) ∧
+              (∃ S, P11.Wedge.BiPaint G (Fintype.card J) k S ∧ S.card = m * (3 * k + 1)) ∧
+                ∑ i, x i = ↑(m * (3 * k + 1)) + ↑m * (8 / 195) ∧
+                  x ∉ P11.Slice.hull (P11.Slice.Paint G k) ∧
+                    x ∉ P11.Slice.hull (P11.Wedge.BiPaint G (Fintype.card J) k) ∧
+                      P11.Slice.hull (P11.Wedge.BiPaint G (Fintype.card J) k) ⊂
+                        (convexHull ℝ) (P11.Wedge.projective J 𝕜 G k)
+P11.Ten.any_ambient (J 𝕜 : Type) [Fintype J] [DecidableEq J] [RCLike 𝕜] (hd : 4 ≤ Fintype.card J) :
+  P11.House.Perfect P11.Ten.E ∧
+    P11.Ten.p ∈ P11.Wedge.projective J 𝕜 P11.Ten.E 2 ∧
+      ∑ i, P11.Ten.p i = 7 + 8 / 195 ∧
+        (∀ (S : Finset P11.Ten.V), P11.Slice.Paint P11.Ten.E 2 S → S.card ≤ 7) ∧
+          (∃ S, P11.Wedge.BiPaint P11.Ten.E (Fintype.card J) 2 S ∧ S.card = 7) ∧
+            P11.Ten.p ∉ P11.Slice.hull (P11.Slice.Paint P11.Ten.E 2) ∧
+              P11.Ten.p ∉ P11.Slice.hull (P11.Wedge.BiPaint P11.Ten.E (Fintype.card J) 2) ∧
+                P11.Slice.hull (P11.Wedge.BiPaint P11.Ten.E (Fintype.card J) 2) ⊂
+                  (convexHull ℝ) (P11.Wedge.projective J 𝕜 P11.Ten.E 2)
+P11.Ten.captured : P11.Ten.p = ![1 / 2, 1 / 2, 1 / 2, 1 / 2, 25 / 26, 25 / 26, 121 / 130, 81 / 130, 61 / 78, 61 / 78]
+P11.Ten.clique_number :
+  (∀ (A : Finset P11.Ten.V), P11.House.Clique P11.Ten.E A → A.card ≤ 3) ∧ ∃ A, P11.House.Clique P11.Ten.E A ∧ A.card = 3
+P11.Ten.edge_count : {ij | ij.1 < ij.2 ∧ P11.Ten.E ij.1 ij.2}.card = 16
+P11.Ten.equal_gap : P11.GapWitness P11.Ten.E 2 P11.Ten.equalProfile (fun x => 1) 7 (29159056934 / 410420645875)
+P11.Ten.every_rank {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 0 < m) :
+  P11.GapWitness (P11.Ten.adj (k - 2) m) k (P11.Ten.q (k - 2) m) (fun x => 1) (m * (3 * k + 1)) (↑m * (8 / 195))
+P11.Ten.improved_family {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 0 < m) :
+  P11.GapWitness (P11.Ten.adj (k - 2) m) k ((Sum.elim P11.Ten.equalProfile fun x => 1) ∘ Sigma.fst) (fun x => 1)
+    (m * (3 * k + 1)) (↑m * (29159056934 / 410420645875))
+P11.Ten.minimal (𝕜 : Type) [RCLike 𝕜] :
+  ¬P11.Slice.OneExact 𝕜 P11.Ten.E ∧
+    ¬P11.Slice.BothExact 𝕜 P11.Ten.E ∧
+      ¬P11.Slice.IntegralBoxes P11.Ten.E ∧
+        ∀ (A : Finset P11.Ten.V),
+          A ≠ Finset.univ →
+            have G := fun i j => P11.Ten.E ↑i ↑j;
+            P11.Slice.IntegralBoxes G ∧ P11.Slice.OneExact 𝕜 G ∧ P11.Slice.BothExact 𝕜 G
+P11.Ten.perfectGraph : P11.House.Perfect P11.Ten.E
+P11.Ten.projector (𝕜 : Type) [RCLike 𝕜] : P11.Ten.p ∈ P11.Wedge.projective (Fin 4) 𝕜 P11.Ten.E 2
+P11.Ten.raised (r : ℕ) :
+  P11.GapWitness (P11.Ten.graph r) (2 + r) (P11.Ten.profile r) (P11.Ten.weights r) (7 + r * 3) (8 / 195)
+P11.Ten.relabel_edges (i j : P11.Ten.V) : P11.Ten.E i j ↔ P11.Ten.core3.adj (P11.Ten.relabel i) (P11.Ten.relabel j)
+P11.Ten.verified : P11.GapWitness P11.Ten.E 2 P11.Ten.p (fun x => 1) 7 (8 / 195)
+P11.Ten.zero_pattern (i j : P11.Ten.V) : P11.Ten.E i j ↔ P11.IntegerRay.pair (P11.Ten.u i) (P11.Ten.u j) = 0
+P11.ThresholdBreakpoint.cut_unit_partition (x : ℕ → ℝ) (k n : ℕ) (a b : ℝ) (hx : Monotone x) (hk : k ≤ n) (h₀ : x 0 = 0)
+  (h₁ : x n = 1) (hb : x k = b) : (∑ i ∈ Finset.range n, (x (i + 1) - x i) * if b ≤ x i then a + 1 else a) = a + (1 - b)
+P11.ThresholdBreakpoint.sum_step_partition (x : ℕ → ℝ) (k n : ℕ) (a : ℝ) :
+  (∑ i ∈ Finset.range n, (x (i + 1) - x i) * if k ≤ i then a + 1 else a) = a * (x n - x 0) + (x n - x (min k n))
+P11.ThresholdBreakpoint.unit_step_partition (x : ℕ → ℝ) (k n : ℕ) (a : ℝ) (hk : k ≤ n) (h₀ : x 0 = 0) (h₁ : x n = 1) :
+  (∑ i ∈ Finset.range n, (x (i + 1) - x i) * if k ≤ i then a + 1 else a) = a + (1 - x k)
+P11.ThresholdCount.availability_average (r m : ℤ) (w₀ w₁ s : ℝ) (hw₀ : 0 ≤ w₀) (hw₁ : 0 ≤ w₁) (hsum : w₀ + w₁ = 1)
+  (hmean : s = w₀ * ↑m + w₁ * (↑m + 1)) : w₀ * min 1 (↑r - ↑m) + w₁ * min 1 (↑r - (↑m + 1)) = min 1 (↑r - s)
+P11.ThresholdCount.pinned_count_bracket.{u_1} {ι : Type u_1} (root : ι) (x : ι → ℝ) (u : ℝ) (i j : ι) :
+  ⌊x i - x j⌋ ≤ P11.ThresholdRounding.pinnedFloor root x u i - P11.ThresholdRounding.pinnedFloor root x u j ∧
+    P11.ThresholdRounding.pinnedFloor root x u i - P11.ThresholdRounding.pinnedFloor root x u j ≤ ⌈x i - x j⌉
+P11.ThresholdRounding.floor_common_offset (x u : ℝ) (h0 : 0 ≤ u) (h1 : u < 1) :
+  ⌊x + u⌋ = if x - ↑⌊x⌋ + u < 1 then ⌊x⌋ else ⌊x⌋ + 1
+P11.ThresholdRounding.floor_sub_le_int_bound (x y : ℝ) (b : ℤ) (h : x - y ≤ ↑b) : ⌊x⌋ - ⌊y⌋ ≤ b
+P11.ThresholdRounding.pinnedFloor_preserves.{u_1} {ι : Type u_1} (root : ι) (x : ι → ℝ) (u : ℝ) (i j : ι) (b : ℤ)
+  (h : x i - x j ≤ ↑b) : P11.ThresholdRounding.pinnedFloor root x u i - P11.ThresholdRounding.pinnedFloor root x u j ≤ b
+P11.Transport.DS.convex_test {X Y : Type} [Fintype X] [Fintype Y] {f : X → Y → ℝ} (hf : P11.Transport.DS f)
+  (C : Set (X → Y → ℝ)) (hc : Convex ℝ C)
+  (hp : ∀ (e : X ≃ Y), (∀ (x : X), 0 < f x (e x)) → P11.Transport.matchM e ∈ C) : f ∈ C
+P11.Transport.hypersimplex {X : Type} [Fintype X] [DecidableEq X] {p : X → ℝ} {k : ℕ}
+  (hp : ∀ (x : X), 0 ≤ p x ∧ p x ≤ 1) (h : ∑ x, p x = ↑k) (C : Set (X → ℝ)) (hc : Convex ℝ C)
+  (hi : ∀ (S : Finset X), S.card = k → P11.House.binary S ∈ C) : p ∈ C
+P11.Transport.matching_round {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y] {E : X → Y → Prop}
+  {p : X → ℝ} {q : Y → ℝ} {k : ℕ} {f : X → Y → ℝ} (hf : P11.Coupling E p q f) (hp : ∑ x, p x = ↑k) (hq : ∑ y, q y = ↑k)
+  (hp1 : ∀ (x : X), p x ≤ 1) (hq1 : ∀ (y : Y), q y ≤ 1) (C : (X → ℝ) → (Y → ℝ) → Prop)
+  (hC :
+    ∀ (u : X → ℝ) (v : Y → ℝ) (w : X → ℝ) (z : Y → ℝ),
+      C u v → C w z → ∀ (a b : ℝ), 0 ≤ a → 0 ≤ b → a + b = 1 → C (a • u + b • w) (a • v + b • z))
+  (hM :
+    ∀ (M : Finset (X × Y)),
+      P11.Transport.Matching E k M →
+        C (P11.House.binary (Finset.image Prod.fst M)) (P11.House.binary (Finset.image Prod.snd M))) :
+  C p q
+P11.Wedge.BiPaint.realize {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] {𝕜 : Type} [RCLike 𝕜]
+  {E : V → V → Prop} {k : ℕ} {S : Finset V} (h : P11.Wedge.BiPaint E (Fintype.card I) k S) (hk : k ≤ Fintype.card I) :
+  P11.House.binary S ∈ P11.Wedge.projective I 𝕜 E k
+P11.Wedge.Envelope.occupancy {V I C : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Fintype C]
+  [DecidableEq C] {E : V → V → Prop} {U : Matrix I V ℂ} {q : I → ℝ} (h : P11.Wedge.Envelope E I C) (hU : P11.Rays E U)
+  (hq : ∀ (i : I), 0 ≤ q i ∧ q i ≤ 1) (ht : ∑ i, q i = ↑(Fintype.card C)) :
+  P11.Wedge.occupancy U q ∈ P11.Slice.hull (P11.Wedge.Budget E (Fintype.card I) (Fintype.card C))
+P11.Wedge.Envelope.raw_upper {V I : Type} [Fintype I] [DecidableEq I] {E : V → V → Prop} [Fintype V] [DecidableEq V]
+  {C : Type} [Fintype C] [DecidableEq C] (h : P11.Wedge.Envelope E I C) (𝕜 : Type) [RCLike 𝕜] :
+  P11.Wedge.raw I 𝕜 E (Fintype.card C) ⊆ P11.Slice.hull (P11.Wedge.Budget E (Fintype.card I) (Fintype.card C))
+P11.Wedge.Ranked.budget_iff {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {r : V → ℕ} {d k : ℕ}
+  {S : Finset V} (h : P11.Wedge.Ranked E r) : P11.Wedge.Budget E d k S ↔ k ≤ d ∧ P11.Wedge.BiPaint E d k S
+P11.Wedge.Ranked.contraction_law {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] {E : V → V → Prop}
+  {r : V → ℕ} {𝕜 : Type} [RCLike 𝕜] {k : ℕ} {p : V → ℝ} (hr : P11.Wedge.Ranked E r) (hp : p ∈ P11.Wedge.raw I 𝕜 E k) :
+  P11.Wedge.SubsetLaw (P11.Wedge.BiPaint E (Fintype.card I) k) p
+P11.Wedge.Ranked.envelope {V I C : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Fintype C]
+  [DecidableEq C] {E : V → V → Prop} {r : V → ℕ} (hr : P11.Wedge.Ranked E r) : P11.Wedge.Envelope E I C
+P11.Wedge.Ranked.exact_between {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] {E : V → V → Prop}
+  {r : V → ℕ} {𝕜 : Type} [RCLike 𝕜] {k : ℕ} (hr : P11.Wedge.Ranked E r) (hk : k ≤ Fintype.card I) {D : Set (V → ℝ)}
+  (hL : P11.Wedge.projective I 𝕜 E k ⊆ D) (hU : D ⊆ P11.Wedge.raw I 𝕜 E k) :
+  (convexHull ℝ) D = P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card I) k)
+P11.Wedge.Ranked.exact_hulls {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] {E : V → V → Prop}
+  {r : V → ℕ} {k : ℕ} (hr : P11.Wedge.Ranked E r) (hk : k ≤ Fintype.card I) (𝕜 : Type) [RCLike 𝕜] :
+  (convexHull ℝ) (P11.Wedge.projective I 𝕜 E k) = P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card I) k) ∧
+    (convexHull ℝ) (P11.Wedge.raw I 𝕜 E k) = P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card I) k)
+P11.Wedge.Ranked.exact_iff {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] {E : V → V → Prop}
+  {r : V → ℕ} {k : ℕ} (hr : P11.Wedge.Ranked E r) (hk : k ≤ Fintype.card I) (𝕜 : Type) [RCLike 𝕜] (p : V → ℝ) :
+  (p ∈ (convexHull ℝ) (P11.Wedge.projective I 𝕜 E k) ↔ P11.Wedge.SubsetLaw (P11.Wedge.BiPaint E (Fintype.card I) k) p) ∧
+    (p ∈ (convexHull ℝ) (P11.Wedge.raw I 𝕜 E k) ↔ P11.Wedge.SubsetLaw (P11.Wedge.BiPaint E (Fintype.card I) k) p)
+P11.Wedge.Ranked.inco {V : Type} {E : V → V → Prop} {r : V → ℕ} (h : P11.Wedge.Ranked E r) : E = P11.Poset.inco
+P11.Wedge.Ranked.law_iff {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {r : V → ℕ} {d k : ℕ} {p : V → ℝ}
+  (h : P11.Wedge.Ranked E r) (hk : k ≤ d) : P11.Wedge.Weighted E d k p ↔ P11.Wedge.SubsetLaw (P11.Wedge.BiPaint E d k) p
+P11.Wedge.Ranked.paint_iff {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {r : V → ℕ} {k : ℕ} {S : Finset V}
+  (h : P11.Wedge.Ranked E r) : P11.Slice.Paint E k S ↔ ∀ (T : Finset V), P11.House.Clique E T → (T ∩ S).card ≤ k
+P11.Wedge.Ranked.projector_law {V I C : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Fintype C]
+  [DecidableEq C] {E : V → V → Prop} {r : V → ℕ} (hr : P11.Wedge.Ranked E r) {U : Matrix I V ℂ} {P : Matrix I C ℂ}
+  (hu : P11.Rays E U) (hp : P.conjTranspose * P = 1) :
+  P11.Wedge.SubsetLaw (P11.Wedge.BiPaint E (Fintype.card I) (Fintype.card C)) (P11.captured (U.conjTranspose * P))
+P11.Wedge.Ranked.vertex_between {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {r : V → ℕ} {𝕜 : Type}
+  [RCLike 𝕜] {k : ℕ} (hr : P11.Wedge.Ranked E r) (hk : k ≤ Fintype.card V) {D : Set (V → ℝ)}
+  (hL : P11.House.projective 𝕜 E k ⊆ D) (hU : D ⊆ P11.House.raw 𝕜 E k) :
+  (convexHull ℝ) D =
+    {p | p ∈ P11.Slice.hull (P11.Slice.Paint E k) ∧ 1 - p ∈ P11.Slice.hull (P11.Slice.Paint E (Fintype.card V - k))}
+P11.Wedge.Ranked.vertex_hulls {V : Type} [Fintype V] [DecidableEq V] {E : V → V → Prop} {r : V → ℕ} {k : ℕ}
+  (hr : P11.Wedge.Ranked E r) (hk : k ≤ Fintype.card V) (𝕜 : Type) [RCLike 𝕜] :
+  (convexHull ℝ) (P11.House.projective 𝕜 E k) = P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card V) k) ∧
+    (convexHull ℝ) (P11.House.raw 𝕜 E k) = P11.Slice.hull (P11.Wedge.BiPaint E (Fintype.card V) k)
+P11.Wedge.anti_sq {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] :
+  P11.Wedge.anti C I * P11.Wedge.anti C I = P11.Wedge.anti C I
+P11.Wedge.anti_state {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] (P : Matrix I C ℂ) :
+  (P11.Wedge.anti C I).mulVec (P11.Wedge.state P) = P11.Wedge.state P
+P11.Wedge.chart {I : Type} [Fintype I] [DecidableEq I] {l : List (Matrix I Unit ℂ × Bool)}
+  (hp : List.Pairwise (fun a b => a.1.conjTranspose * b.1 = 0) l) (hu : ∀ a ∈ l, a.1.conjTranspose * a.1 = 1) :
+  ∃ J x x_1 A e,
+    A.conjTranspose * A = 1 ∧
+      Fintype.card J = Fintype.card I ∧
+        Function.Injective e ∧ ∀ (i : Fin l.length), A * (l.get i).1 = P11.Wedge.axis (e i)
+P11.Wedge.coordinate {V I : Type} [DecidableEq V] [Fintype I] [DecidableEq I] {𝕜 : Type} [RCLike 𝕜] {E : V → V → Prop}
+  {k : ℕ} {S : Finset V} (A : Finset I) (c : V → I) (hc : ∀ (i j : V), E i j → c i ≠ c j) (hA : A.card = k)
+  (hm : ∀ (v : V), c v ∈ A ↔ v ∈ S) : P11.House.binary S ∈ P11.Wedge.projective I 𝕜 E k
+P11.Wedge.diagonalize {I 𝕜 : Type} [RCLike 𝕜] [Fintype I] [DecidableEq I] {k : ℕ} {M : Matrix I I 𝕜} (hp : M.PosSemidef)
+  (hc : (1 - M).PosSemidef) (ht : M.trace = ↑k) :
+  ∃ R q,
+    R * R.conjTranspose = 1 ∧
+      M = (R * Matrix.diagonal fun i => ↑(q i)) * R.conjTranspose ∧ (∀ (i : I), 0 ≤ q i ∧ q i ≤ 1) ∧ ∑ i, q i = ↑k
+P11.Wedge.gate_add {I C : Type} [DecidableEq I] [Fintype C] [DecidableEq C] (x : Matrix I Unit ℂ) :
+  P11.Wedge.gate C x false + P11.Wedge.gate C x true = 1
+P11.Wedge.gate_adj {I C : Type} [DecidableEq I] [Fintype C] [DecidableEq C] (x : Matrix I Unit ℂ) (b : Bool) :
+  (P11.Wedge.gate C x b).conjTranspose = P11.Wedge.gate C x b
+P11.Wedge.gate_compound {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {J : Type} [Fintype J]
+  [DecidableEq J] {A : Matrix J I ℂ} (hA : A.conjTranspose * A = 1) (x : Matrix I Unit ℂ) (b : Bool) :
+  P11.Wedge.gate C (A * x) b * P11.compound C A = P11.compound C A * P11.Wedge.gate C x b
+P11.Wedge.gate_lift {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {A : Matrix I I ℂ}
+  (hA : A.conjTranspose * A = 1) (x : Matrix I Unit ℂ) (b : Bool) :
+  P11.Wedge.gate C (A * x) b * P11.Wedge.lift C A = P11.Wedge.lift C A * P11.Wedge.gate C x b
+P11.Wedge.gate_orth {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {x : Matrix I Unit ℂ}
+  (hx : x.conjTranspose * x = 1) {a b : Bool} (hab : a ≠ b) :
+  (P11.Wedge.gate C x a).conjTranspose * P11.Wedge.gate C x b = 0
+P11.Wedge.gate_sq {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {x : Matrix I Unit ℂ}
+  (hx : x.conjTranspose * x = 1) (b : Bool) : P11.Wedge.gate C x b * P11.Wedge.gate C x b = P11.Wedge.gate C x b
+P11.Wedge.gate_sub {I C : Type} [DecidableEq I] [Fintype C] [DecidableEq C] (x : Matrix I Unit ℂ) :
+  P11.Wedge.gate C x false - P11.Wedge.gate C x true = P11.Wedge.lift C (P11.Wedge.reflect x)
+P11.Wedge.hull_iff_weighted {V : Type} [Fintype V] [DecidableEq V] {p : V → ℝ} (F : Finset V → Prop) :
+  p ∈ P11.Slice.hull F ↔ ∀ (w : V → ℝ), ∃ S, F S ∧ P11.Wedge.score w p ≤ ∑ v ∈ S, w v
+P11.Wedge.hull_law {V : Type} [DecidableEq V] {p : V → ℝ} (F : Finset V → Prop) :
+  p ∈ P11.Slice.hull F ↔ P11.Wedge.SubsetLaw F p
+P11.Wedge.inco_contraction {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [PartialOrder V]
+  {𝕜 : Type} [RCLike 𝕜] {k : ℕ} {p : V → ℝ} (hp : p ∈ P11.Wedge.raw I 𝕜 P11.Poset.inco k) :
+  P11.Wedge.SubsetLaw (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card I) k) p
+P11.Wedge.inco_hulls {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [PartialOrder V] {k : ℕ}
+  (hk : k ≤ Fintype.card I) (𝕜 : Type) [RCLike 𝕜] :
+  (convexHull ℝ) (P11.Wedge.projective I 𝕜 P11.Poset.inco k) =
+      P11.Slice.hull (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card I) k) ∧
+    (convexHull ℝ) (P11.Wedge.raw I 𝕜 P11.Poset.inco k) =
+      P11.Slice.hull (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card I) k)
+P11.Wedge.inco_hulls_iff {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [PartialOrder V] {k : ℕ}
+  (hk : k ≤ Fintype.card I) (𝕜 : Type) [RCLike 𝕜] (p : V → ℝ) :
+  (p ∈ (convexHull ℝ) (P11.Wedge.projective I 𝕜 P11.Poset.inco k) ↔
+      P11.Wedge.SubsetLaw (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card I) k) p) ∧
+    (p ∈ (convexHull ℝ) (P11.Wedge.raw I 𝕜 P11.Poset.inco k) ↔
+      P11.Wedge.SubsetLaw (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card I) k) p)
+P11.Wedge.inco_law {V I C : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C]
+  [PartialOrder V] {U : Matrix I V ℂ} {P : Matrix I C ℂ} (hu : P11.Rays P11.Poset.inco U)
+  (hp : P.conjTranspose * P = 1) :
+  P11.Wedge.SubsetLaw (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card I) (Fintype.card C))
+    (P11.captured (U.conjTranspose * P))
+P11.Wedge.inco_ranked {V : Type} [Fintype V] [PartialOrder V] : P11.Wedge.Ranked P11.Poset.inco P11.Wedge.orderIndex
+P11.Wedge.inco_vertex {V : Type} [Fintype V] [DecidableEq V] [PartialOrder V] {k : ℕ} (hk : k ≤ Fintype.card V)
+  (𝕜 : Type) [RCLike 𝕜] :
+  (convexHull ℝ) (P11.House.projective 𝕜 P11.Poset.inco k) =
+      P11.Slice.hull (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card V) k) ∧
+    (convexHull ℝ) (P11.House.raw 𝕜 P11.Poset.inco k) =
+      P11.Slice.hull (P11.Wedge.BiPaint P11.Poset.inco (Fintype.card V) k)
+P11.Wedge.lift_iso {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {A : Matrix I I ℂ}
+  (h : A.conjTranspose * A = 1) : (P11.Wedge.lift C A).conjTranspose * P11.Wedge.lift C A = 1
+P11.Wedge.lift_mul {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] (A B : Matrix I I ℂ) :
+  P11.Wedge.lift C (A * B) = P11.Wedge.lift C A * P11.Wedge.lift C B
+P11.Wedge.projective_iff_frame {V I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {E : V → V → Prop}
+  {p : V → ℝ} :
+  p ∈ P11.Wedge.projective I ℂ E (Fintype.card C) ↔
+    ∃ U P, P11.Rays E U ∧ P.conjTranspose * P = 1 ∧ P11.captured (U.conjTranspose * P) = p
+P11.Wedge.ranked_pairwise {V : Type} [DecidableEq V] {E R : V → V → Prop} (s : List V)
+  (so : List.Pairwise (fun i j => E i j ∨ R i j) s) (sa : ∀ (i : V), i ∈ s)
+  (trans : ∀ (i j k : V), R i j → R j k → R i k) (sep : ∀ (i j : V), R i j → ¬E i j) (symm : ∀ (i j : V), E i j → E j i)
+  (loopless : ∀ (i : V), ¬E i i) : P11.Wedge.Ranked E fun v => List.idxOf v s
+P11.Wedge.raw_occupancy {V I 𝕜 : Type} [RCLike 𝕜] [Fintype I] [DecidableEq I] {E : V → V → Prop} {k : ℕ} {p : V → ℝ}
+  (h : p ∈ P11.Wedge.raw I 𝕜 E k) :
+  ∃ Y q, P11.Rays E Y ∧ p = P11.Wedge.occupancy Y q ∧ (∀ (i : I), 0 ≤ q i ∧ q i ≤ 1) ∧ ∑ i, q i = ↑k
+P11.Wedge.ray_marginal {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] {P : Matrix I C ℂ}
+  {V : Type} (hP : P.conjTranspose * P = 1) (U : Matrix I V ℂ) (v : V) :
+  star (P11.Wedge.state P) ⬝ᵥ (P11.Wedge.yes C (P11.oneColumn U v)).mulVec (P11.Wedge.state P) =
+    ↑(P11.captured (U.conjTranspose * P) v)
+P11.Wedge.reflect_sq {I : Type} [Fintype I] [DecidableEq I] {x : Matrix I Unit ℂ} (hx : x.conjTranspose * x = 1) :
+  P11.Wedge.reflect x * P11.Wedge.reflect x = 1
+P11.Wedge.state_dot {I C : Type} [Fintype I] [Fintype C] [DecidableEq C] (P Q : Matrix I C ℂ) :
+  star (P11.Wedge.state P) ⬝ᵥ P11.Wedge.state Q = (P.conjTranspose * Q).det
+P11.Wedge.state_energy {I C : Type} [Fintype I] [Fintype C] [DecidableEq C] {P : Matrix I C ℂ}
+  (hP : P.conjTranspose * P = 1) : P11.energy (P11.Wedge.state P) = 1
+P11.Wedge.word_capacity {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C]
+  {l : List (Matrix I Unit ℂ × Bool)} (hp : List.Pairwise (fun a b => a.1.conjTranspose * b.1 = 0) l)
+  (hu : ∀ a ∈ l, a.1.conjTranspose * a.1 = 1) (hn : P11.Wedge.word C l * P11.Wedge.anti C I ≠ 0) :
+  (List.filter Prod.snd l).length ≤ Fintype.card C ∧
+    Fintype.card C + (List.filter (fun a => !a.2) l).length ≤ Fintype.card I
+P11.Wedge.word_zero {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C]
+  {l : List (Matrix I Unit ℂ × Bool)} (hp : List.Pairwise (fun a b => a.1.conjTranspose * b.1 = 0) l)
+  (hu : ∀ a ∈ l, a.1.conjTranspose * a.1 = 1)
+  (hbad :
+    Fintype.card C < (List.filter Prod.snd l).length ∨
+      Fintype.card I < Fintype.card C + (List.filter (fun a => !a.2) l).length) :
+  (List.map (fun a => P11.Wedge.gate C a.1 a.2) l).prod * P11.Wedge.anti C I = 0
+P11.actual_chordal {V I C : Type} {E : V → V → Prop} [Fintype V] [Fintype C] [DecidableEq C] [Fintype I]
+  {U : Matrix I V ℂ} {P : Matrix I C ℂ} [DecidableEq V] (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1)
+  (order : P11.Eliminate (fun v w => v ≠ w ∧ (U.conjTranspose * U) v w ≠ 0) Finset.univ) :
+  P11.Rounded C E (P11.captured (U.conjTranspose * P))
+P11.align_one {I : Type} [Fintype I] [DecidableEq I] (x y : Matrix I Unit ℂ)
+  (h : x.conjTranspose * x = y.conjTranspose * y) :
+  ∃ H,
+    H.conjTranspose * H = 1 ∧ H * x = y ∧ ∀ (z : Matrix I Unit ℂ), x.conjTranspose * z = y.conjTranspose * z → H * z = z
+P11.binet {I C : Type} [Fintype C] [DecidableEq C] [Fintype I] (A : Matrix C I ℂ) (B : Matrix I C ℂ) :
+  ∑ x, (A.submatrix id x).det * (B.submatrix x id).det = ↑(P11.mult C) * (A * B).det
+P11.bipartite_cert {X : Type} {G : X → X → Prop} {A : Finset X} (hs : ∀ (i j : X), G i j ↔ G j i) (f : X → Bool)
+  (h : ∀ i ∈ A, ∀ j ∈ A, G i j → f i ≠ f j) : P11.Cert G A
+P11.chordal_support {V I C : Type} {G E : V → V → Prop} [Fintype V] [Fintype C] [DecidableEq C] [Fintype I]
+  {U : Matrix I V ℂ} {P : Matrix I C ℂ} [DecidableEq V] (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1)
+  (order : P11.Eliminate G Finset.univ) (hs : P11.Sparse G (U.conjTranspose * U)) (sep : ∀ (v w : V), E v w → ¬G v w) :
+  P11.Rounded C E (P11.captured (U.conjTranspose * P))
+P11.coloring_witness {V C : Type} [Fintype V] [Fintype C] [DecidableEq C] {E : V → V → Prop} (hl : ∀ (v : V), ¬E v v)
+  (σ : V → Option C) (hs : P11.Proper E σ) :
+  ∃ U P, P11.Rays E U ∧ P.conjTranspose * P = 1 ∧ ∀ (v : V), P11.captured (U.conjTranspose * P) v = P11.select (σ v)
+P11.coloring_witness_real {V C : Type} [Fintype V] [Fintype C] [DecidableEq C] {E : V → V → Prop}
+  (hl : ∀ (v : V), ¬E v v) (σ : V → Option C) (hs : P11.Proper E σ) :
+  ∃ U P, P11.RealRays E U ∧ P.transpose * P = 1 ∧ ∀ (v : V), P11.capturedR (U.transpose * P) v = P11.select (σ v)
+P11.complete_frame {I C : Type} [Fintype I] [Fintype C] [DecidableEq C] {𝕜 : Type} [RCLike 𝕜] [DecidableEq I] {D : Type}
+  [Fintype D] [DecidableEq D] {A : Matrix I C 𝕜} (hA : A.conjTranspose * A = 1)
+  (hsize : Fintype.card C + Fintype.card D = Fintype.card I) : ∃ B, P11.FramePair A B
+P11.complex_dual {I C D : Type} [Fintype I] [Fintype C] [Fintype D] [DecidableEq C] [DecidableEq D]
+  (hsize : Fintype.card C + Fintype.card D = Fintype.card I) :
+  P11.ExactIn (RingHom.id ℂ) I C ↔ P11.ExactIn (RingHom.id ℂ) I D
+P11.compound_mul {I J K C : Type} [Fintype C] [DecidableEq C] [Fintype J] (A : Matrix I J ℂ) (B : Matrix J K ℂ) :
+  P11.compound C (A * B) = P11.compound C A * P11.compound C B
+P11.couple {X Y : Type} [Fintype X] [Fintype Y] {E : X → Y → Prop} {p : X → ℝ} {q : Y → ℝ} (hp : ∀ (x : X), 0 ≤ p x)
+  (hq : ∀ (y : Y), 0 ≤ q y) (heq : ∑ x, p x = ∑ y, q y)
+  (hcuts : ∀ (s : Finset X) (t : Finset Y), (∀ x ∈ s, ∀ (y : Y), E x y → y ∈ t) → ∑ x ∈ s, p x ≤ ∑ y ∈ t, q y) :
+  ∃ f, P11.Coupling E p q f
+P11.couple_cliques {I C X Y : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] [Fintype X] [DecidableEq X]
+  [Fintype Y] [DecidableEq Y] (U : Matrix I X ℂ) (V : Matrix I Y ℂ) (P : Matrix I C ℂ) (hU : U.conjTranspose * U = 1)
+  (hV : V.conjTranspose * V = 1) (hP : P.conjTranspose * P = 1) :
+  ∃ f,
+    P11.Coupling (fun s t => ((P11.pad U * (P11.pad V).conjTranspose).submatrix s t).det ≠ 0)
+      (P11.sample (P11.pad U * P)) (P11.sample (P11.pad V * P)) f
+P11.couple_frames {I J K C : Type} [Fintype I] [DecidableEq I] [Fintype J] [Fintype K] [Fintype C] [DecidableEq C]
+  [DecidableEq K] (A : Matrix J I ℂ) (B : Matrix K I ℂ) (P : Matrix I C ℂ) (hA : A.conjTranspose * A = 1)
+  (hB : B.conjTranspose * B = 1) (hP : P.conjTranspose * P = 1) :
+  ∃ f,
+    P11.Coupling (fun s t => ((A * B.conjTranspose).submatrix s t).det ≠ 0) (P11.sample (A * P)) (P11.sample (B * P)) f
+P11.couple_samples {I J C : Type} [Fintype I] [Fintype J] [Fintype C] [DecidableEq J] [DecidableEq C] (A : Matrix I J ℂ)
+  (hA : A.conjTranspose * A * (A.conjTranspose * A) = A.conjTranspose * A) (W : Matrix J C ℂ)
+  (hW : W.conjTranspose * W = 1) (hAW : (A * W).conjTranspose * (A * W) = 1) :
+  ∃ f, P11.Coupling (fun s t => (A.submatrix s t).det ≠ 0) (P11.sample (A * W)) (P11.sample W) f
+P11.det_one_sub {X : Type} [Fintype X] [DecidableEq X] (M : Matrix X X ℂ) :
+  (1 - M).det = ∑ S ∈ Finset.univ.powerset, (-1) ^ S.card * (M.submatrix Subtype.val Subtype.val).det
+P11.enlarged_exists {𝕜 I V : Type} [RCLike 𝕜] [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V] {E : V → V → Prop}
+  {ι : 𝕜 →+* ℂ} {U : Matrix I V 𝕜} (hι : P11.RespectsStar ι) (hg : P11.Perfect E) (hU : P11.Rays E (U.map ⇑ι)) :
+  ∃ W x F T e,
+    Function.Injective e ∧
+      (∀ (i : I) (v : V), T i (e v) = U i v) ∧
+        P11.Perfect F ∧
+          P11.Rays F (T.map ⇑ι) ∧
+            ∀ (X : Finset V), P11.Clique E X → ∃ Y, P11.Clique F Y ∧ Y.card = Fintype.card I ∧ ∀ x ∈ X, e x ∈ Y
+P11.factor_clusters {V I J C : Type} [Fintype I] [Fintype J] [Fintype C] [DecidableEq C] {U : Matrix I V ℂ}
+  {W : Matrix J V ℂ} {P : Matrix I C ℂ} {E : V → V → Prop} [Fintype V] [DecidableEq V] {B : Finset (Finset V)}
+  (hU : P11.Rays E U) (hP : P.conjTranspose * P = 1) (h : U.conjTranspose * U = W.conjTranspose * W)
+  (hb : P11.Clusters E W Finset.univ B) : P11.Rounded C E (P11.captured (U.conjTranspose * P))
+P11.first_fit_exists {V : Type} (E : V → V → Prop) (r : V → ℕ) (A : Finset V) : ∃ f, P11.FirstFit E r A f
+P11.independent_columns {V I J C : Type} [Fintype I] [Fintype J] [Fintype C] [DecidableEq C] {U : Matrix I V ℂ}
+  {P : Matrix I C ℂ} {E : V → V → Prop} [Fintype V] {B : Matrix V J ℂ} (hU : P11.Rays E U)
+  (hP : P.conjTranspose * P = 1) (h : U.conjTranspose * U = B * B.conjTranspose)
+  (hi : ∀ (v w : V), E v w → ∀ (j : J), B v j ≠ 0 → B w j = 0) : P11.Rounded C E (P11.captured (U.conjTranspose * P))
+P11.intervals_round {V C : Type} [Fintype C] {E : V → V → Prop} {n : ℕ} (hn : 0 < n) {m : V → ℕ} (a : V → ℕ)
+  (hs : ∀ (v : V), a v + m v ≤ n * Fintype.card C) (hm : ∀ (v : V), m v ≤ n)
+  (hd : ∀ (v w : V), E v w → a v + m v ≤ a w ∨ a w + m w ≤ a v) : P11.Rounded C E fun v => ↑(m v) / ↑n
+P11.isometry_of_equal_gram {V I J : Type} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] {U : Matrix I V ℂ}
+  {W : Matrix J V ℂ} [Fintype V] (h : U.conjTranspose * U = W.conjTranspose * W) :
+  ∃ A, A.conjTranspose * A = 1 ∧ A * U = W.fromRows 0
+P11.ordinary_dual {I C D : Type} [Fintype I] [Fintype C] [Fintype D] {𝕜 : Type} [RCLike 𝕜] {ι : 𝕜 →+* ℂ} [DecidableEq C]
+  [DecidableEq D] (hι : P11.RespectsStar ι) (hsize : Fintype.card C + Fintype.card D = Fintype.card I) :
+  P11.ExactIn ι I C ↔ P11.ExactIn ι I D
+P11.perfect_by_height {X : Type} {G : X → X → Prop} (r : X → ℕ) (hs : ∀ (i j : X), G i j ↔ G j i)
+  (hl : ∀ (i : X), ¬G i i) (core : ∀ (A : Finset X), (∀ i ∈ A, r i = 0) → P11.Cert G A)
+  (he : ∀ (v : X), 0 < r v → ∀ (i j : X), r i ≤ r v → r j ≤ r v → G v i → G v j → i ≠ j → G i j) : P11.Perfect G
+P11.perfect_from_prefix {X : Type} {G : X → X → Prop} [LinearOrder X] (a : X) (hs : ∀ (i j : X), G i j ↔ G j i)
+  (hl : ∀ (i : X), ¬G i i) (core : ∀ (A : Finset X), (∀ i ∈ A, i < a) → P11.Cert G A)
+  (he : ∀ (v : X), a ≤ v → ∀ (i j : X), i ≤ v → j ≤ v → G v i → G v j → i ≠ j → G i j) : P11.Perfect G
+P11.real_dual {I C D : Type} [Fintype I] [Fintype C] [Fintype D] [DecidableEq C] [DecidableEq D]
+  (hsize : Fintype.card C + Fintype.card D = Fintype.card I) :
+  P11.ExactIn Complex.ofRealHom I C ↔ P11.ExactIn Complex.ofRealHom I D
+P11.rounded_compact {V : Type} [Fintype V] (C : Type) [Fintype C] (E : V → V → Prop) : IsCompact {p | P11.Rounded C E p}
+P11.sample_dpp {I C : Type} [Fintype I] [DecidableEq I] [Fintype C] [DecidableEq C] (W : Matrix I C ℂ)
+  (hW : W.conjTranspose * W = 1) : P11.Determinantal (P11.sample W) P11.hit (W * W.conjTranspose)
+P11.sample_injective {I C : Type} [Fintype C] [DecidableEq C] (W : Matrix I C ℂ) (s : C → I) (h : 0 < P11.sample W s) :
+  Function.Injective s
+P11.sample_marginal {I C : Type} [Fintype C] [DecidableEq C] [Fintype I] [DecidableEq I] (W : Matrix I C ℂ)
+  (hW : W.conjTranspose * W = 1) (i : I) : (∑ s, if i ∈ Set.range s then P11.sample W s else 0) = P11.captured W i
+P11.sample_one {I C : Type} [Fintype C] [DecidableEq C] [Fintype I] (W : Matrix I C ℂ) (hW : W.conjTranspose * W = 1) :
+  ∑ s, P11.sample W s = 1
+P11.support_perm {I J C : Type} [Fintype C] [DecidableEq C] {A : Matrix I J ℂ} {s : C → I} {t : C → J}
+  (h : (A.submatrix s t).det ≠ 0) : ∃ σ, ∀ (i : C), A (s (σ i)) (t i) ≠ 0
+P11.two_cliques {V : Type} [DecidableEq V] {E : V → V → Prop} {X Y : Finset V} [Fintype V] (hX : P11.Clique E X)
+  (hY : P11.Clique E Y) (h : X ∪ Y = Finset.univ) (C : Type) [Fintype C] [DecidableEq C] : P11.Rounds C E
+P11C.Edge.B_eq {a b : P11C.Site} (e : P11C.Edge a b) : 1 - e.B = a.t * b.t + a.r * b.r * Real.cos e.shift
+P11C.Edge.minus_eq {a b : P11C.Site} (e : P11C.Edge a b) : e.A - e.d = 4 * (1 - a.p) * b.p * Real.sin e.v ^ 2
+P11C.Edge.minus_nonneg {a b : P11C.Site} (e : P11C.Edge a b) : 0 ≤ e.A - e.d
+P11C.Edge.overlap {a b : P11C.Site} (e : P11C.Edge a b) : a.r * b.r * Real.cos e.u * Real.cos e.v = 4 * e.z
+P11C.Edge.plus_eq {a b : P11C.Site} (e : P11C.Edge a b) : e.A + e.d = 4 * a.p * (1 - b.p) * Real.sin e.u ^ 2
+P11C.Edge.plus_nonneg {a b : P11C.Site} (e : P11C.Edge a b) : 0 ≤ e.A + e.d
+P11C.Edge.root_eq {a b : P11C.Site} (e : P11C.Edge a b) : e.root = a.r * b.r * Real.sin e.u * Real.sin e.v
+P11C.Edge.shift_le {a b : P11C.Site} (e : P11C.Edge a b) : e.shift ≤ Real.pi
+P11C.Edge.shift_nonneg {a b : P11C.Site} (e : P11C.Edge a b) : 0 ≤ e.shift
+P11C.Edge.split {a b : P11C.Site} (e : P11C.Edge a b) : e.B + e.D = 4 * e.loss
+P11C.Site.dot_lift (a b : P11C.Site) (x y : ℝ) :
+  P11C.dot (a.lift x) (b.lift y) = a.t * b.t + a.r * b.r * Real.cos (y - x)
+P11C.Site.r_nonneg (a : P11C.Site) : 0 ≤ a.r
+P11C.Site.r_sq (a : P11C.Site) : a.r ^ 2 = 4 * a.p * (1 - a.p)
+P11C.Split.loss.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (a b : P11C.Split H) {i j : ℕ} (h : Even i ↔ ¬Even j) (q : P11C.Split.orth 𝕜 a b) :
+  (P11C.Split.edge 𝕜 a b h q).loss = P11C.Split.original 𝕜 a b
+P11C.Split.shift.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (a b : P11C.Split H) {i j : ℕ} (h : Even i ↔ ¬Even j) (q : P11C.Split.orth 𝕜 a b) :
+  (P11C.Split.edge 𝕜 a b h q).shift = P11C.rayAngle 𝕜 a.x b.x + P11C.rayAngle 𝕜 a.y b.y
+P11C.Split.sq_other.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (a b : P11C.Split H) (h : P11C.Split.orth 𝕜 a b) :
+  ‖a.y‖ ^ 2 * ‖b.y‖ ^ 2 * Real.cos (P11C.rayAngle 𝕜 a.y b.y) ^ 2 = ‖inner 𝕜 a.x b.x‖ ^ 2
+P11C.attained.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (m : ℕ) (par : Even (m + 1)) :
+  ∃ P x,
+    (∀ (a b : P11C.Four 𝕜), inner 𝕜 (P a) b = inner 𝕜 a (P b)) ∧
+      (∀ (a : P11C.Four 𝕜), P (P a) = P a) ∧
+        (∀ i ≤ m, ‖x i‖ = 1) ∧
+          (∀ i < m, inner 𝕜 (x i) (x (i + 1)) = 0) ∧
+            inner 𝕜 (x 0) (x m) = 0 ∧
+              P11C.equalBits 𝕜 P (x 0) (x m) - ∑ i ∈ Finset.range m, P11C.equalBits 𝕜 P (x i) (x (i + 1)) =
+                ((↑m + 1) * Real.cos (Real.pi / (↑m + 1)) - (↑m - 1)) / 4
+P11C.cauchy_gap {m : ℕ} (u v : ℕ → ℝ) (hu : ∀ (i : ℕ), 0 ≤ u i) (hv : ∀ (i : ℕ), 0 ≤ v i) {gap : ℝ} (hg : 0 ≤ gap) :
+  ∑ i ∈ Finset.range m, √(u i * v i) + gap ≤ √((∑ i ∈ Finset.range m, u i + gap) * (∑ i ∈ Finset.range m, v i + gap))
+P11C.contraction_cycle.{u_1, u_2} {ι : Type u_1} {𝕜 : Type u_2} [Fintype ι] [DecidableEq ι] [RCLike 𝕜]
+  {P : Matrix ι ι 𝕜} (hp : P.PosSemidef) (hP : (1 - P).PosSemidef) {m : ℕ} (hm : 3 ≤ m) (par : Even (m + 1))
+  (x : ℕ → P11C.Vec ι 𝕜) (h : ∀ i ≤ m, ‖x i‖ = 1) (path : ∀ i < m, inner 𝕜 (x i) (x (i + 1)) = 0)
+  (closing : inner 𝕜 (x 0) (x m) = 0) :
+  P11C.probability P (x 0) (x m) - ∑ i ∈ Finset.range m, P11C.probability P (x i) (x (i + 1)) ≤
+    ((↑m + 1) * Real.cos (Real.pi / (↑m + 1)) - (↑m - 1)) / 4
+P11C.cos_angle (u v : P11C.Point) : Real.cos (P11C.angle u v) = P11C.dot u v
+P11C.decompose.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (P : H → H) (sym : ∀ (x y : H), inner 𝕜 (P x) y = inner 𝕜 x (P y)) (idem : ∀ (x : H), P (P x) = P x) (x y : H) :
+  inner 𝕜 (P x) (P y) + inner 𝕜 (x - P x) (y - P y) = inner 𝕜 x y
+P11C.defect_bound {m : ℕ} (p : ℕ → P11C.Site) (e : (i : ℕ) → P11C.Edge (p i) (p (i + 1))) (c : P11C.Edge (p 0) (p m))
+  (h : ∑ i ∈ Finset.range m, (e i).loss ≤ c.loss) : c.D ≤ ∑ i ∈ Finset.range m, (e i).D
+P11C.dir_norm.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] {x : H}
+  (h : x ≠ 0) : ‖P11C.unitDir 𝕜 x‖ = 1
+P11C.dot_unit (u v : P11C.Point) : -1 ≤ P11C.dot u v ∧ P11C.dot u v ≤ 1
+P11C.energy.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (P : H → H) (sym : ∀ (x y : H), inner 𝕜 (P x) y = inner 𝕜 x (P y)) (idem : ∀ (x : H), P (P x) = P x) (x : H) :
+  ‖P x‖ ^ 2 + ‖x - P x‖ ^ 2 = ‖x‖ ^ 2
+P11C.even_path.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  {m : ℕ} (v : ℕ → P11C.Split H) (hm : 1 ≤ m) (par : Even (m + 1)) (path : ∀ i < m, P11C.Split.orth 𝕜 (v i) (v (i + 1)))
+  (closing : P11C.Split.orth 𝕜 (v 0) (v m)) :
+  P11C.Split.original 𝕜 (v 0) (v m) - ∑ i ∈ Finset.range m, P11C.Split.original 𝕜 (v i) (v (i + 1)) ≤
+    (P11C.benchmark m - (↑m - 1)) / 4
+P11C.factor.{u_1, u_2} {ι : Type u_1} {𝕜 : Type u_2} [Fintype ι] [DecidableEq ι] [RCLike 𝕜] {P : Matrix ι ι 𝕜}
+  (hp : P.PosSemidef) : ∃ A, A.conjTranspose * A = P
+P11C.flat_cycle {m : ℕ} (hm : 1 ≤ m) : ↑m - 1 ≤ P11C.benchmark m
+P11C.four_ip.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a b c d x y z t : ℝ) :
+  inner 𝕜 (P11C.four 𝕜 ↑a ↑b ↑c ↑d) (P11C.four 𝕜 ↑x ↑y ↑z ↑t) = ↑(x * a + y * b + z * c + t * d)
+P11C.four_norm.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a b c d : ℝ) :
+  ‖P11C.four 𝕜 ↑a ↑b ↑c ↑d‖ ^ 2 = a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2
+P11C.frame_close.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (m : ℕ) (par : Even (m + 1)) :
+  inner 𝕜 (P11C.frame 𝕜 m 0) (P11C.frame 𝕜 m m) = 0
+P11C.frame_edge.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (m i : ℕ) :
+  P11C.equalBits 𝕜 (P11C.occupied 𝕜) (P11C.frame 𝕜 m i) (P11C.frame 𝕜 m (i + 1)) =
+    (1 - Real.cos (Real.pi / (↑m + 1))) / 4
+P11C.frame_last.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (m : ℕ) :
+  P11C.equalBits 𝕜 (P11C.occupied 𝕜) (P11C.frame 𝕜 m 0) (P11C.frame 𝕜 m m) = (1 + Real.cos (Real.pi / (↑m + 1))) / 4
+P11C.frame_path.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (m i : ℕ) : inner 𝕜 (P11C.frame 𝕜 m i) (P11C.frame 𝕜 m (i + 1)) = 0
+P11C.frame_unit.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (m i : ℕ) : ‖P11C.frame 𝕜 m i‖ = 1
+P11C.frame_value.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (m : ℕ) :
+  P11C.equalBits 𝕜 (P11C.occupied 𝕜) (P11C.frame 𝕜 m 0) (P11C.frame 𝕜 m m) -
+      ∑ i ∈ Finset.range m, P11C.equalBits 𝕜 (P11C.occupied 𝕜) (P11C.frame 𝕜 m i) (P11C.frame 𝕜 m (i + 1)) =
+    ((↑m + 1) * Real.cos (Real.pi / (↑m + 1)) - (↑m - 1)) / 4
+P11C.ip_factor.{u_1, u_2} {ι : Type u_1} {𝕜 : Type u_2} [Fintype ι] [RCLike 𝕜] {P A : Matrix ι ι 𝕜}
+  (ha : A.conjTranspose * A = P) (x y : P11C.Vec ι 𝕜) : inner 𝕜 (P11C.act A x) (P11C.act A y) = inner 𝕜 x (P11C.act P y)
+P11C.occ_half.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a t : ℝ) : ‖P11C.occupied 𝕜 (P11C.ray 𝕜 a t)‖ ^ 2 = 1 / 2
+P11C.occ_ip.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a b t u : ℝ) :
+  inner 𝕜 (P11C.ray 𝕜 a t) (P11C.occupied 𝕜 (P11C.ray 𝕜 b u)) = ↑(Real.cos (b - a) / 2)
+P11C.occ_ray.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a t : ℝ) :
+  P11C.occupied 𝕜 (P11C.ray 𝕜 a t) = P11C.four 𝕜 ↑(Real.cos a * √2 / 2) ↑(Real.sin a * √2 / 2) ↑0 ↑0
+P11C.occupied_idem.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (x : P11C.Four 𝕜) :
+  P11C.occupied 𝕜 (P11C.occupied 𝕜 x) = P11C.occupied 𝕜 x
+P11C.occupied_sym.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (x y : P11C.Four 𝕜) :
+  inner 𝕜 (P11C.occupied 𝕜 x) y = inner 𝕜 x (P11C.occupied 𝕜 y)
+P11C.path_sum (w : ℕ → P11C.Point) (m : ℕ) : P11C.angle (w 0) (w m) ≤ ∑ i ∈ Finset.range m, P11C.angle (w i) (w (i + 1))
+P11C.perp_bound (u v w : P11C.Point) :
+  (P11C.dot u v * P11C.dot v w - P11C.dot u w) ^ 2 ≤ (1 - P11C.dot u v ^ 2) * (1 - P11C.dot v w ^ 2)
+P11C.projection_cycle.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (P : H → H) (sym : ∀ (x y : H), inner 𝕜 (P x) y = inner 𝕜 x (P y)) (idem : ∀ (x : H), P (P x) = P x) {m : ℕ}
+  (hm : 3 ≤ m) (par : Even (m + 1)) (x : ℕ → H) (h : ∀ i ≤ m, ‖x i‖ = 1) (path : ∀ i < m, inner 𝕜 (x i) (x (i + 1)) = 0)
+  (closing : inner 𝕜 (x 0) (x m) = 0) :
+  P11C.equalBits 𝕜 P (x 0) (x m) - ∑ i ∈ Finset.range m, P11C.equalBits 𝕜 P (x i) (x (i + 1)) ≤
+    ((↑m + 1) * Real.cos (Real.pi / (↑m + 1)) - (↑m - 1)) / 4
+P11C.ray_cos.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x y : H) : Real.cos (P11C.rayAngle 𝕜 x y) = ‖inner 𝕜 (P11C.unitDir 𝕜 x) (P11C.unitDir 𝕜 y)‖
+P11C.ray_hi.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x y : H) : P11C.rayAngle 𝕜 x y ≤ Real.pi / 2
+P11C.ray_lo.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x y : H) : 0 ≤ P11C.rayAngle 𝕜 x y
+P11C.ray_orth.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a b t u : ℝ) (h : t * u = -1) :
+  inner 𝕜 (P11C.ray 𝕜 a t) (P11C.ray 𝕜 b u) = 0
+P11C.ray_path.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x : ℕ → H) {m : ℕ} (hm : 1 ≤ m) :
+  P11C.rayAngle 𝕜 (x 0) (x m) ≤ ∑ i ∈ Finset.range m, P11C.rayAngle 𝕜 (x i) (x (i + 1))
+P11C.ray_probability.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a b t u : ℝ) :
+  P11C.equalBits 𝕜 (P11C.occupied 𝕜) (P11C.ray 𝕜 a t) (P11C.ray 𝕜 b u) = (1 - Real.cos (2 * (b - a))) / 4
+P11C.ray_squared.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x y : H) : ‖x‖ ^ 2 * ‖y‖ ^ 2 * Real.cos (P11C.rayAngle 𝕜 x y) ^ 2 = ‖inner 𝕜 x y‖ ^ 2
+P11C.ray_sym.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x y : H) : P11C.rayAngle 𝕜 x y = P11C.rayAngle 𝕜 y x
+P11C.ray_triangle.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x y z : H) : P11C.rayAngle 𝕜 x z ≤ P11C.rayAngle 𝕜 x y + P11C.rayAngle 𝕜 y z
+P11C.ray_unit.{u_1} (𝕜 : Type u_1) [RCLike 𝕜] (a t : ℝ) (h : t ^ 2 = 1) : ‖P11C.ray 𝕜 a t‖ = 1
+P11C.residual_angle.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x y : H) (hy : y ≠ 0) : ‖P11C.transverse 𝕜 (P11C.unitDir 𝕜 x) (P11C.unitDir 𝕜 y)‖ ≤ Real.sin (P11C.rayAngle 𝕜 x y)
+P11C.scaled_tangent.{u_1} {ι : Type u_1} [DecidableEq ι] (S : Finset ι) (h : 2 ≤ S.card) (a : ι → ℝ)
+  (ha : ∀ i ∈ S, 0 ≤ a i) (hb : ∀ i ∈ S, a i ≤ Real.pi) (hp : Real.pi ≤ ∑ i ∈ S, a i) :
+  ∑ i ∈ S, Real.cos (a i) ≤ ↑S.card * Real.cos (Real.pi / ↑S.card)
+P11C.sharp_bound {m : ℕ} (p : ℕ → P11C.Site) (e : (i : ℕ) → P11C.Edge (p i) (p (i + 1))) (c : P11C.Edge (p 0) (p m))
+  (hm : 1 ≤ m) (triangle : c.shift ≤ ∑ i ∈ Finset.range m, (e i).shift) :
+  c.loss - ∑ i ∈ Finset.range m, (e i).loss ≤ (P11C.benchmark m - (↑m - 1)) / 4
+P11C.shrink {L b : ℝ} (hb : 0 ≤ b) (h : b ≤ L) : ∃ q, 0 ≤ q ∧ q ≤ 1 ∧ q * L = b
+P11C.signed (w : ℕ → P11C.Point) {m : ℕ} (hm : 1 ≤ m) :
+  ∑ i ∈ Finset.range m, P11C.dot (w i) (w (i + 1)) - P11C.dot (w 0) (w m) ≤ P11C.benchmark m
+P11C.sum_tangent.{u_1} {ι : Type u_1} [DecidableEq ι] (S : Finset ι) (h : 2 ≤ S.card) (a : ι → ℝ)
+  (ha : ∀ i ∈ S, 0 ≤ a i) (hp : ∑ i ∈ S, a i = Real.pi) :
+  ∑ i ∈ S, Real.cos (a i) ≤ ↑S.card * Real.cos (Real.pi / ↑S.card)
+P11C.tangent_half {x t : ℝ} (hx : 0 ≤ x) (hxp : x ≤ Real.pi / 2) (ht : 0 ≤ t) (htp : t ≤ Real.pi / 2) :
+  Real.cos x ≤ Real.cos t - Real.sin t * (x - t)
+P11C.telescope_edges {m : ℕ} (p : ℕ → P11C.Site) (e : (i : ℕ) → P11C.Edge (p i) (p (i + 1)))
+  (c : P11C.Edge (p 0) (p m)) : ∑ i ∈ Finset.range m, (e i).d = c.d
+P11C.total.{u_1, u_2} {ι : Type u_1} {𝕜 : Type u_2} [Fintype ι] [DecidableEq ι] [RCLike 𝕜] {A B P : Matrix ι ι 𝕜}
+  (ha : A.conjTranspose * A = P) (hb : B.conjTranspose * B = 1 - P) (x y : P11C.Vec ι 𝕜) :
+  inner 𝕜 (P11C.act A x) (P11C.act A y) + inner 𝕜 (P11C.act B x) (P11C.act B y) = inner 𝕜 x y
+P11C.transverse_ip.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (u v w : H) (hv : ‖v‖ = 1) :
+  inner 𝕜 (P11C.transverse 𝕜 u v) (P11C.transverse 𝕜 w v) = inner 𝕜 u w - inner 𝕜 u v * inner 𝕜 v w
+P11C.transverse_norm.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (u v : H) (hv : ‖v‖ = 1) : ‖P11C.transverse 𝕜 u v‖ ^ 2 = ‖u‖ ^ 2 - ‖inner 𝕜 u v‖ ^ 2
+P11C.triangle (u v w : P11C.Point) : P11C.angle u w ≤ P11C.angle u v + P11C.angle v w
+P11C.two_angles {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hm : x + y ≤ Real.pi) (ht : 0 ≤ t) (htp : t ≤ Real.pi / 2) :
+  P11C.excess t x + P11C.excess t y ≤ 0
+P11C.unitDir_mul.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x : H) : ↑‖x‖ • P11C.unitDir 𝕜 x = x
+P11C.unitDir_norm.{u_1, u_2} (𝕜 : Type u_1) [RCLike 𝕜] {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+  (x : H) : ‖P11C.unitDir 𝕜 x‖ ≤ 1
+P11C.vector_bound {m : ℕ} (p : ℕ → P11C.Site) (e : (i : ℕ) → P11C.Edge (p i) (p (i + 1))) (c : P11C.Edge (p 0) (p m))
+  (hm : 1 ≤ m) (triangle : c.shift ≤ ∑ i ∈ Finset.range m, (e i).shift) :
+  ↑m - 1 + c.B - ∑ i ∈ Finset.range m, (e i).B ≤ P11C.benchmark m
+P11Z.Ray.bounded (a : P11Z.Ray) : -1 ≤ a.z ∧ a.z ≤ 1
+P11Z.expand (a b : P11Z.Ray) {u v r s : ℝ} (hr : r ^ 2 = 1 - u ^ 2) (hs : s ^ 2 = 1 - v ^ 2) :
+  P11Z.raw u v r s a b = P11Z.corr ((1 - u * v) / 2) (r * s / 2) a b
+P11Z.margin (a b c d : P11Z.Ray) {w t : ℝ} (h : t ≤ w) (ht : 0 ≤ t) (ht' : t ≤ 1 / 2) :
+  P11Z.equalProb w t a d - P11Z.equalProb w t a b - P11Z.equalProb w t c b - P11Z.equalProb w t c d ≤ (√2 - 1) / 2
+P11Z.raw_margin (a b c d : P11Z.Ray) {u v r s : ℝ} (hr : r ^ 2 = 1 - u ^ 2) (hs : s ^ 2 = 1 - v ^ 2) (hp : 0 ≤ r)
+  (hq : 0 ≤ s) :
+  (1 - P11Z.raw u v r s a d) / 2 - (1 - P11Z.raw u v r s a b) / 2 - (1 - P11Z.raw u v r s c b) / 2 -
+      (1 - P11Z.raw u v r s c d) / 2 ≤
+    (√2 - 1) / 2
+P11Z.scalar (a b c d : P11Z.Ray) : a.z * b.z + c.z * b.z + c.z * d.z - a.z * d.z ≤ 2
+P11Z.vector (a b c d : P11Z.Ray) : P11Z.dot a b + P11Z.dot c b + P11Z.dot c d - P11Z.dot a d ≤ 2 * √2
+'P11.Arc.across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Arc.aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Arc.four_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Arc.hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Arc.integral_of_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Arc.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Arc.triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.BoxInteger.exact_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CaptureUpper.real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.Core.large_clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.Core.perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.binary_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.fan_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.fan_weakly_chordal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.fan_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.induced_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.lifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.long_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.no_finite_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.no_finite_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.no_finite_joint_rank_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.no_finite_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.no_finite_ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.no_finite_rank_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.perfect_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.placements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.prescribed_dots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.proper_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.proper_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.proper_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.short_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.width_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.winner_bi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.winner_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Chain.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CliqueMass.weighted_top_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Clusters.anchored' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cobip.clique_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cobip.exact_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cobip.joint_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cobip.star_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.block_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.capped_of_tip_inequalities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.capped_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.capped_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.corona_finite_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.nm_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.nm_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.nm_contraction_of_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.nm_ones_objective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.CoronaComparisonKernel.strict_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cotree.perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.Model.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.Model.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.Model.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.Model.perimeter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.chsh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.frame_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.raw_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Cut.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.box_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.geom_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Decorated.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Determinantal.compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Determinantal.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Determinantal.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Determinantal.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Eliminate.rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Eliminate.sparse_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Eliminate.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Factors.rounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.FirstFit.proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.all_halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.attain_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.attain_tv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.cograph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.color_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.color_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.deterministic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.every_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.higher_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.no_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.real_handle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.real_rays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.target_dpp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.tv_max_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.tv_sum_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Four.unique_dpp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.FramePair.strong_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.alt_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.alt_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.captured' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.clique_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.clique_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.edge_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.induced_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.lifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.perfectGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.placements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.proper_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.separated_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Gap.zero_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.exact_frames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.no_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.no_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.not_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.raise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.uniformize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.GapWitness.vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Growth.equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Growth.rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Growth.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Handle.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.anchor_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.clique_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.complement_nonconvex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.convexHull_omissions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.energy_young' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.five_vertex_house' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.frame_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.joined_house' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.lowerHull_omissions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.midpoint_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.midpoint_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.nonconvex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.open_chord_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.perfect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.perfect_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.sole_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.sole_hull_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.sole_lower_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.some_tip_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.squared_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.star_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.star_lower_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.tilted_projective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.trace_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.House.two_ray_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.IndependentRows.rounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Integral.EqualMass.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Integral.perfect_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Law.old_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Law.plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Law.rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Law.saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Mark.attach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Mark.inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Perfect.graft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Perfect.integer_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Perfect.multicolor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Perfect.rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Perfect.rank_or_corank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Perfect.replicate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Perfect.stable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Phase.autocorrelation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Phase.bound_by_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Phase.history_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Phase.ordered_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Phase.slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Phase.supported_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Poset.comparable_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Poset.comparable_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Poset.pack_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Poset.rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Rays.bessel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Rays.box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Rays.full_clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.RespectsStar.strong_ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Rounds.common_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Rounds.iff_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.SDD.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.SDD.rounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Slice.IntegralBoxes.between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Slice.ambient_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Slice.one_budget_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Slice.paint_two_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Slice.raw_both_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Slice.truncation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Slice.two_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Strong.obeys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Strong.rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.Small.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.all_middle_ranks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.any_ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.captured' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.clique_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.edge_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.equal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.every_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.improved_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.perfectGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.raised' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.relabel_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Ten.zero_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdBreakpoint.cut_unit_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdBreakpoint.sum_step_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdBreakpoint.unit_step_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdCount.availability_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdCount.pinned_count_bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdRounding.floor_common_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdRounding.floor_sub_le_int_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ThresholdRounding.pinnedFloor_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Transport.DS.convex_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Transport.hypersimplex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Transport.matching_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.BiPaint.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Envelope.occupancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Envelope.raw_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.contraction_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.exact_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.exact_hulls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.exact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.inco' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.law_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.paint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.projector_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.vertex_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.Ranked.vertex_hulls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.anti_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.anti_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.diagonalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.gate_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.gate_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.gate_compound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.gate_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.gate_orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.gate_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.gate_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.hull_iff_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.hull_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.inco_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.inco_hulls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.inco_hulls_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.inco_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.inco_ranked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.inco_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.lift_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.lift_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.projective_iff_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.ranked_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.raw_occupancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.ray_marginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.reflect_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.state_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.state_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.word_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.Wedge.word_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.actual_chordal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.align_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.binet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.bipartite_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.chordal_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.coloring_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.coloring_witness_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.complete_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.complex_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.compound_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.couple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.couple_cliques' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.couple_frames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.couple_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.det_one_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.enlarged_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.factor_clusters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.first_fit_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.independent_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.intervals_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.isometry_of_equal_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.ordinary_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.perfect_by_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.perfect_from_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.real_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.rounded_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.sample_dpp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.sample_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.sample_marginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.sample_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.support_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11.two_cliques' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.B_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.minus_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.minus_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.plus_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.plus_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.root_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.shift_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.shift_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Edge.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Site.dot_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Site.r_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Site.r_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Split.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Split.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.Split.sq_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.cauchy_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.contraction_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.cos_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.defect_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.dir_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.dot_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.even_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.flat_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.four_ip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.four_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.frame_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.frame_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.frame_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.frame_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.frame_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.frame_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ip_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.occ_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.occ_ip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.occ_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.occupied_idem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.occupied_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.path_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.perp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.projection_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_hi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_lo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_squared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.ray_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.residual_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.scaled_tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.sharp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.shrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.sum_tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.tangent_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.telescope_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.transverse_ip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.transverse_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.two_angles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.unitDir_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.unitDir_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11C.vector_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11Z.Ray.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11Z.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11Z.margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11Z.raw_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11Z.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P11Z.vector' depends on axioms: [propext, Classical.choice, Quot.sound]

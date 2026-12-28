@@ -1,0 +1,17 @@
+{
+  "manuscript": "Orthogonal representations and colorable subgraphs of perfect graphs",
+  "author": "David LaPierre",
+  "revision": "2026-12-28",
+  "source": "paper/v1/main.tex",
+  "tex_sha256": "16ecb144610bf7ab787ddad68238a649f6267e846784a108dae6e0e4eed45c55",
+  "pdf_sha256": "f9f39b66440127e7b2ce07e6c9d514befd0bb20537063c751a0055fd2cf14b61",
+  "source_date_epoch": 1798416000,
+  "verification": "VERIFICATION_STATUS.md",
+  "contributions": "PROVENANCE.md",
+  "related_manuscripts": [
+    "Minimax risk for low-rank matrix certification under a diagonal response requirement",
+    "Low-rank recovery with required coverage from column and entry queries"
+  ],
+  "overview": "https://github.com/Hatsuwr/approximation-and-recovery",
+  "release": "https://github.com/Hatsuwr/orthogonal-graph-representations/releases/tag/v1.0.0"
+}

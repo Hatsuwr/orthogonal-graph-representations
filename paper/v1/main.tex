@@ -1,0 +1,1484 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage{tikz}
+\usepackage[margin=0.97in,headheight=14pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163B55}
+\definecolor{sea}{HTML}{00675D}
+\definecolor{rust}{HTML}{993D14}
+\definecolor{pale}{HTML}{EBF4F3}
+\hypersetup{pdftitle={Orthogonal representations and colorable subgraphs of perfect graphs},pdfauthor={David LaPierre},pdfsubject={Graph theory and matrix analysis},
+ colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea}
+\makeatletter
+\def\ps@articlehead{%
+ \def\@oddhead{\color{ink}\small\itshape Orthogonal representations and colorable subgraphs\hfil\normalfont\small David LaPierre}%
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{articlehead}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\THbody}{\operatorname{TH}}
+\title{\vspace{-1.7em}\color{ink}Orthogonal representations and colorable\\subgraphs of perfect graphs}
+\author{David LaPierre\\[-2pt]\small ORCID \href{https://orcid.org/0009-0008-7307-922X}{0009-0008-7307-922X}}
+\date{\normalsize 28 December 2026\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/orthogonal-graph-representations/releases/tag/v1.0.0}{Code and selected Lean proofs}\enspace\textperiodcentered\enspace\href{https://github.com/Hatsuwr/approximation-and-recovery}{Series overview}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Represent adjacent vertices by orthogonal unit vectors in dimension $d$. Can their squared projection lengths onto a $k$-plane be the inclusion probabilities of a random $k$-colorable set with $(d-k)$-colorable complement? We prove this for incomparability graphs over both the real and complex fields, keeping the original dimension. The proof uses ordered projection products and signed objectives. For rational inputs we approximate the probabilities by a list of colorings in time polynomial in input length and inverse accuracy. Rounding fails even on some perfect graphs. On a ten-vertex graph of Berge the rank-two optimum exceeds $7.071$ although every induced bipartite subgraph has at most seven vertices. We determine the exact projection optimum on an infinite family of minimal obstructions and its higher-rank extensions. Requiring the determinantal probabilities on edges as well gives a stronger problem, already distinct on a four-cycle. We classify it in high dimension, prove the sharp bound on every even cycle and find the sharp failure dimensions for odd antiholes.
+\end{abstract}
+
+\section{Projection lengths and two colorings}\label{sec:rounded}
+
+A clique of mutually orthogonal unit vectors can place at most \(k\) units of squared length in a \(k\)-dimensional subspace. The squared lengths in the orthogonal complement sum to at most the codimension. Can a single random coloring of the whole graph realize the given projection lengths as probabilities? For example, a vertex with squared projection length \(0.7\) must receive a color from the first palette with probability \(0.7\), even if the vertex belongs to many cliques.
+
+Let \(G=(V,E)\) be a finite simple graph, let \(\F\) be \(\R\) or \(\C\), and fix integers \(0\le k\le d\). A representation consists of unit vectors \(u_i\in\F^d\), with \(u_i\perp u_j\) whenever \(ij\in E\). Additional orthogonalities and repeated vectors at nonadjacent vertices are allowed. A rank-\(k\) orthogonal projection \(P\) gives a \emph{capture profile}
+\[
+ p_i=\langle u_i,P u_i\rangle=\norm{P u_i}^2.
+\]
+Write \(\UU_{d,k}^\F(G)\) for the set of profiles, varying both the representation and \(P\). Write \(\WW_{d,k}^\F(G)\) for the set obtained by using \(p_i=\langle u_i,M u_i\rangle\), where \(0\preceq M\preceq I\) and \(\tr M=k\).
+
+A binary profile \(\one_S\) is admissible if the vertices of \(S\) can be colored with \(k\) colors and the rest with \(d-k\) other colors. Define
+\begin{align*}
+ \HH_{d,k}(G)&=\conv\{\one_S:\chi(G[S])\le k,\ \chi(G[V\setminus S])\le d-k\},\\
+ \PP_k(G)&=\conv\{\one_S:\chi(G[S])\le k\}.
+\end{align*}
+We set \(\chi(\varnothing)=0\) and \(\conv\varnothing=\varnothing\). Membership in \(\HH_{d,k}\) means exactly the existence of a finite probability law on admissible sets with \(\Pr(i\in S)=p_i\) for all \(i\). Only these marginals are prescribed. Higher inclusion probabilities from a determinantal measure on an individual clique \cite{lyons} are a different requirement.
+
+Every admissible set is realized by assigning each vertex the coordinate vector indexed by its color and projecting onto the first palette. Also,
+\[
+ \HH_{d,k}\ \subseteq\ \conv\UU_{d,k}^\F
+     =\conv\WW_{d,k}^\F \ \subseteq\ \BB_{k,d-k},
+\]
+where the simultaneous clique inequalities define
+\[
+ \BB_{r,s}=\left\{p\in[0,1]^V:
+     |K|-s\le\sum_{i\in K}p_i\le r\ \text{for every clique }K\right\}.
+\]
+The equality follows by diagonalizing \(M\). The vertices of the polytope
+\(\{x\in[0,1]^d:\sum x_i=k\}\) are binary, since two fractional entries permit a perturbation and one fractional entry is impossible. Thus in a fixed eigenbasis \(M\) is a mixture of rank-\(k\) projections. Bessel's inequality for \(P\) and \(I-P\) gives the last inclusion.
+
+\begin{theorem}[Rounding in the given dimension]\label{thm:positive}
+If \(G\) is the incomparability graph of a finite poset, then for either field and all \(0\le k\le d\),
+\[
+   \conv\UU_{d,k}^\F(G)=\conv\WW_{d,k}^\F(G)=\HH_{d,k}(G).
+\]
+In particular, the equality holds even when \(d<|V|\), including the case of empty sets of representations.
+\end{theorem}
+
+Section~\ref{sec:order} proves the theorem. Section~\ref{sec:raw} shows why the convex hull is essential even in this class. Sections~\ref{sec:ten} and~\ref{sec:theta} exhibit perfect graphs on which the first and last inclusions are both strict, in the same objective. Section~\ref{sec:chain} proves that even among perfect graphs there is no finite list of forbidden induced subgraphs for exact rounding. Section~\ref{sec:planar} determines the exact optimum on every member of that family, including all ranks after enlarging the attached cliques. One scalar angle determines the value and the maximizing rays. In particular the rank-two optimum for the ten vertices is about \(7.0710472051\), attained already in \(\R^4\).
+
+The distinction between vertex and edge probabilities first appears on a four-cycle. Section~\ref{sec:edges} classifies the stronger requirement in high dimension. Sections~\ref{sec:even} and~\ref{sec:anti} give sharp bounds on even cycles and dimension thresholds on odd antiholes. Section~\ref{sec:mask} returns to vertex probabilities to compute the smallest spectral tail of a matrix subject to observed zeros. Appendices~\ref{app:rim} and~\ref{app:cycle} treat weighted versions of the two obstruction problems.
+
+\paragraph{Relation to earlier bounds.}
+With \(d=|V|\) over \(\R\), \(\WW_{d,k}^\R\) is the representation set of Carli Silva, Coutinho, Oliveira and Tun\c{c}el \cite[Sections 5.3 and 7(iv)]{cs}. In their terminology the vectors represent \(\overline G\), so the orthogonality constraints are on \(E(G)\). Their gauge \(\varphi_k\) uses nonnegative objectives and hence only sees the closed convex lower hull. For this representation of the gauge, the proof of Theorem~16 in \cite{cs} refers to Theorem~5.11 of Oliveira's dissertation \cite{oliveira}. They asked about that hull and about convexity of the original set. A five-cycle counterexample to convexity for real contractions at trace two is already known \cite{trure}. For complex rank-one projections, Yu, Veeren and G\"uhne \cite[eqs.~(4) and (11)]{yvg} gave an earlier example of nonconvexity at fixed dimension. Our example in Section~\ref{sec:raw} lies within the incomparability class. Theorem~\ref{thm:positive} concerns the ordinary convex hull, including support in directions of mixed sign, with both color budgets fixed.
+
+The one-sided coloring problem has a substantial earlier theory. Incomparability graphs are box-perfect \cite{cameron,dzz}. In particular their one-sided coloring polytope is given by the coordinate bounds and \(\sum_{i\in K}p_i\le k\). For \(k>0\), apply box total dual integrality to the clique system at \(p/k\) with coordinate upper bounds \(1/k\), and rescale to integral right-hand sides. Perfectness identifies the integral solutions with \(k\)-colorable sets. See also Barkel and Sotirov \cite[Theorem 3.6]{bs} on computing the maximum size in \(k\)-perfect graphs. A one-sided distribution leaves open whether its complementary sets respect a second prescribed budget.
+
+For clarity, when \(d=|V|\) the lower hull of \(\HH_{d,k}\) in the nonnegative orthant is precisely \(\PP_k\) for every graph. A \(k\)-colorable set smaller than \(k\) can be enlarged to size \(k\). Any \(k\)-colorable set of size at least \(k\) leaves at most \(d-k\) other vertices. Conversely any smaller prescribed marginals can be obtained from a law on \(k\)-colorable sets by thinning the selected vertices. Thus the ambient and signed aspects of Theorem~\ref{thm:positive} are important.
+
+\section{Ordered products and signed weights}\label{sec:order}
+
+We first isolate a fact about projections that need not commute. For a sequence \(Q_1,\ldots,Q_n\) of orthogonal projections on a finite-dimensional Hilbert space, set \(D_i(1)=Q_i\) and \(D_i(0)=I-Q_i\). Use the product order
+\[
+ D_b=D_1(b_1)\cdots D_n(b_n),\qquad b\in\{0,1\}^n.
+\]
+Thus the first index is the outermost factor. We will only need to know which products are nonzero.
+
+\begin{lemma}[Signed support]\label{lem:sign}
+For every unit vector \(h\) and \(w\in\R^n\), some word \(b\) with \(D_bh\ne0\) satisfies
+\[
+ \sum_i w_i b_i\ \ge\ \sum_i w_i\langle h,Q_i h\rangle .
+\]
+Consequently the vector on the right, before weighting, lies in the convex hull of the words with \(D_bh\ne0\).
+\end{lemma}
+\begin{proof}
+Put \(a_b=D_bh\) and \(s_b=\sum_i w_i b_i\). Summing the two choices at each position gives
+\[
+ \sum_b a_b=h,\qquad \sum_b s_ba_b=\sum_iw_iQ_i h .
+\]
+For every function \(f:\R\to\R\),
+\begin{equation}\label{eq:cancel}
+ \sum_{b,c} f(s_b-s_c)\operatorname{Re}\langle a_b,a_c\rangle=f(0).
+\end{equation}
+Indeed, unequal first bits give zero inner product. For equal first bits the first weight cancels in \(s_b-s_c\), and summing over the two common bits restores the inner product of the suffix vectors. Repetition leaves \(f(0)\norm h^2\).
+
+From now on discard the zero vectors. Let \(M=\max_b s_b\) and \(d_b=M-s_b\). Using \(\min(x,y)=(x+y-|x-y|)/2\) and \eqref{eq:cancel} for \(f(t)=|t|\) gives
+\begin{align*}
+ M-\sum_i w_i\langle h,Q_i h\rangle
+   &=\sum_{b,c}\min(d_b,d_c)\operatorname{Re}\langle a_b,a_c\rangle\\
+   &=\sum_{j=1}^m(t_j-t_{j-1})
+              \left\|\sum_{b:\,d_b\ge t_j}a_b\right\|^2\ge0 .
+\end{align*}
+Here \(0=t_0<t_1<\cdots<t_m\) are the distinct deficits. The final assertion follows by separation of a point from a finite convex hull.
+\end{proof}
+
+The weights \(\norm{D_bh}^2\) of sequential measurements generally change the individual marginals. The proof avoids assigning any fixed probabilities to the words before applying separation.
+
+\begin{proof}[Proof of Theorem~\ref{thm:positive}]
+Let \(i<_P j\) denote strict comparison in the poset. Edges are incomparable pairs. Order the vertices by a linear extension, so comparisons always point forward. Start with a representation and a rank-\(k\) projection \(P=EE^*\), where \(E:\F^k\to\F^d\) is an isometry. We take the exterior power \(\bigwedge^k\F^d\) with the inner product for which increasing wedges of an orthonormal basis form an orthonormal basis. At degree zero it is the scalar space.
+
+\paragraph{Recovering the marginals.}
+Let \(h\) be the unit wedge of the columns of \(E\). For a unit vector \(u_i\), put \(P_i=u_i u_i^*\), and let \(Q_i\) project onto the span of the basis wedges containing \(u_i\) in a basis starting with \(u_i\). The identity
+\[
+ \bigwedge\nolimits^k(I-P_i+zP_i)=I-Q_i+zQ_i
+\]
+shows independence of the choice of remaining basis vectors. Taking the matrix element at \(h\) and using the determinant of a rank-one perturbation gives
+\[
+ 1+(z-1)\langle h,Q_i h\rangle
+   =\det(I+(z-1)E^*P_iE)=1+(z-1)p_i .
+\]
+The convention for the empty determinant is one.
+
+\paragraph{Controlling each clique on the same word.}
+Fix a word with \(D_bh\ne0\), hence \(D_b\ne0\) as an operator. Fix any clique \(K\). We remove factors outside \(K\) from left to right, keeping a nonzero operator and preserving the edge orthogonalities among the vertices still present. At a factor being removed put \(J_i=I-2P_i\), using the current ray. The two outcome operators are
+\[
+ D_i(0)=\tfrac12(I+\bigwedge\nolimits^k J_i),
+ \qquad D_i(1)=\tfrac12(I-\bigwedge\nolimits^k J_i).
+\]
+At least one of the two products using the identity or the reflection at this position is nonzero. In the reflection case move the reflection to the right, replacing every subsequent ray \(u_j\) by \(J_i u_j\). Drop the final invertible factor. This preserves nonzeroness of the operator, even though the new operator might kill the original \(h\).
+
+Two suffix rays are transformed together. For an edge from an earlier retained vertex \(a\) to a suffix vertex \(c\), either \(ai\) is an edge or \(a<_P i\). In the first case \(J_i\) fixes \(u_a\). In the second case \(i<_P c\) is impossible by transitivity, and \(c<_P i\) is excluded by the order. Thus \(ic\) is an edge and \(J_i\) fixes \(u_c\). In both cases \(u_a\perp J_i u_c\), proving the invariant.
+
+At the end all remaining rays are mutually orthogonal. Complete them to an orthonormal basis. The remaining product is diagonal on its wedge basis and has a nonzero entry. A basis wedge has exactly \(k\) occupied axes and \(d-k\) unoccupied axes. Hence \(K\) has at most \(k\) ones and \(d-k\) zeros. The choices during removal can depend on \(K\), while the word \(b\) stays fixed.
+
+\paragraph{From counts to colors.}
+Cliques are antichains. Dilworth's theorem \cite{dilworth} applied to the two subposets partitions the ones into at most \(k\) chains and the zeros into at most \(d-k\) chains. Each chain is a color class. Lemma~\ref{lem:sign} now puts \(p\) in \(\HH_{d,k}\). The coordinate construction and spectral mixing in Section~\ref{sec:rounded} give the other inclusions.
+\end{proof}
+
+\paragraph{Why simultaneous clique bounds do not suffice.}
+Even on incomparability graphs the inclusion $\HH_{d,k}\subseteq\BB_{k,d-k}$ can be strict. For $k=d-k=2$ take the poset with precisely the strict comparisons
+\[
+ z_3<A,\quad z_3<z_2,\quad z_1<C,\quad z_1<z_2,\quad B<z_2 .
+\]
+Its incomparability graph has maximal cliques $ABC,ABz_1,ACz_2,BCz_3,Bz_1z_3$. Every hull point satisfies
+\[
+ p_A+p_{z_1}+p_{z_2}-p_{z_3}\le2 .
+\]
+Indeed, add the upper bounds on $ABz_1,ACz_2$ and subtract the lower bound on $BCz_3$. Adding $p_{z_1}+p_{z_2}-p_{z_3}\le2$ gives twice the displayed left side at most five. Round down after division by two on binary vectors and take the convex hull. This is a single Chv\'atal--Gomory cut \cite{cg}. Yet $p_A=p_B=p_C=1/2$ and $(p_{z_1},p_{z_2},p_{z_3})=(1,1,0)$ meet all clique bounds with left side $5/2$. Deleting the edge $z_1z_3$ gives the chordal three-sun and the same separation. For either example adjoin a universal clique of $k-2$ ones and $d-k-2$ zeros. These entries preserve the clique bounds and are forced in every positive mixture term, leaving two colors per side on the original graph. In the poset construction the new elements are incomparable to all others. This gives strictness on $d+2$ vertices whenever both palettes have size at least two.
+
+\section{Why the convex hull matters}\label{sec:raw}
+
+Even an incomparability graph can have a nonconvex set of profiles before taking the hull. The following example also distinguishes the question from the previously known five-cycle obstruction \cite{trure}.
+
+\begin{proposition}\label{prop:house}
+For every \(k\ge m\ge2\) there is an incomparability graph on \(k+m+1\) vertices for which both \(\UU_{d,k}^\F\) and \(\WW_{d,k}^\F\) are nonconvex in every \(d\ge k+1\).
+\end{proposition}
+\begin{proof}
+Take two cliques \(b_1,\ldots,b_k\) and \(a,x_1,\ldots,x_m\). The missing cross edges are exactly \(ab_i,x_i b_i\) for \(1\le i\le m\). The complement is bipartite and has a transitive orientation from one part to the other. For \(k=m=2\) the graph is the house, a square with a triangle on one edge.
+
+Require \(p_a=p_{b_i}=1\) for all \(i\). The \(k\) orthonormal rays at the \(b_i\) must all lie in the one-eigenspace of the positive contraction \(M\), so the trace forces \(M\) to be the projection onto their span. The ray at \(a\) lies in that span, supported on the first \(m\) axes. Each \(x_i\) projects only onto the \(i\)-th axis. If all \(p_{x_i}\) were positive, the edges \(ax_i\) would force every coordinate of the ray at \(a\) to vanish.
+
+For each \(j\le m\) there is a coordinate realization with \(p_{x_j}=0\) and all other tip coordinates one. Assign \(b_i\) the \(i\)-th axis, \(a\) the \(j\)-th axis, \(x_j\) axis \(k+1\), and each other \(x_i\) axis \(i\). The midpoint for two distinct choices of \(j\) has all tip coordinates positive and is impossible even for a contraction.
+\end{proof}
+
+\section{A perfect graph with ten vertices}\label{sec:ten}
+
+A graph is perfect if each induced subgraph has chromatic number equal to its clique number. Write \(\alpha_k(G)=\max\{|S|:\chi(G[S])\le k\}\). A total capture larger than \(\alpha_k\) excludes even a law with only the selected color budget.
+
+Berge \cite[Fig.~3, pp.~74--75]{berge} drew this ten-vertex graph as \(G'\) and recorded \(\alpha_2(G')=7\). He also described attaching a triangle to each edge of an odd rim with noncrossing chords. His other value, eight, is a clique-partition bound. Here we ask how much a projection can capture on the same graph. The capped theta bound in Section~\ref{sec:theta} will be \(15/2\).
+
+\begin{theorem}\label{thm:ten}
+The perfect graph \(G_2\) in Figure~\ref{fig:ten} has \(\alpha_2=7\). Seven is also attainable with a two-colorable complement. In \(\R^4\) a rank-two projection gives total capture \(7+\Delta\), where
+\[
+ \Delta=\frac{29159056934}{410420645875}>0.071.
+\]
+The same example works over \(\C\) and in every larger dimension.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=.84cm,thick,
+  dot/.style={draw=ink,circle,minimum size=5.6mm,inner sep=1pt,fill=white},
+  yes/.style={dot,draw=sea,fill=sea!20},
+  vlabel/.style={font=\small}]
+ \coordinate (a) at (-1.55,0);
+ \coordinate (x) at (-1.55,2.0);
+ \coordinate (y) at (1.55,2.0);
+ \coordinate (b) at (1.55,0);
+ \coordinate (c) at (0,-1.33);
+ \coordinate (l) at (-2.95,1);
+ \coordinate (r) at (2.95,1);
+ \coordinate (t) at (0,3.04);
+ \coordinate (u) at (-1.8,-1.81);
+ \coordinate (v) at (1.8,-1.81);
+ \draw[ink!70] (a)--(l)--(x)--(t)--(y)--(r)--(b)--(v)--(c)--(u)--(a);
+ \draw[ink,line width=1.1pt] (a)--(x)--(y)--(b)--(c)--(a);
+ \draw[rust,line width=1.1pt] (a)--(b);
+ \node[yes,vlabel] at (a) {\(a\)};
+ \node[dot,vlabel] at (x) {\(B_0\)};
+ \node[yes,vlabel] at (y) {\(A_0\)};
+ \node[dot,vlabel] at (b) {\(b\)};
+ \node[dot,vlabel] at (c) {\(c\)};
+ \node[yes,vlabel] at (l) {\(z_{10}\)};
+ \node[yes,vlabel] at (r) {\(z_{01}\)};
+ \node[yes,vlabel] at (t) {\(z_{00}\)};
+ \node[yes,vlabel] at (u) {\(z_a\)};
+ \node[yes,vlabel] at (v) {\(z_b\)};
+\end{tikzpicture}
+\caption{The rim is \(a,B_0,A_0,b,c\), with chord \(ab\). Each rim edge has one tip. The seven shaded vertices and the three unshaded vertices each induce a bipartite graph.}\label{fig:ten}
+\end{figure}
+
+\begin{proof}
+Start with a \(K_{2,2}\) on \(A_0,A_1\) and \(B_0,B_1\), with \(a=A_1\) and \(b=B_1\). Add \(c\) on \(ab\), then one tip on each of the five rim edges. Adding a vertex whose existing neighbors form a clique preserves perfectness. Indeed, in each induced subgraph containing the new vertex, color the rest using as many colors as the clique number of the subgraph. Its neighbors use fewer than this many colors. The construction also shows that the largest clique has size three.
+
+Charge each selected rim vertex half to each incident rim edge, and charge each selected tip to its edge. Where endpoint marks agree the charge is at most one, since selecting both endpoints rules out the tip. Otherwise it is at most \(3/2\). A cut of the odd rim has at most four edges, whence the bound seven. Taking \(a,A_0\) and all five tips attains it.
+
+For the representation, split \(\R^4=\R^2\oplus\R^2\) and project onto the diagonal plane \(\{(v,v):v\in\R^2\}\). A nonzero row \((x,y)\), normalized to a unit vector, gives capture
+\[
+ \frac{\norm{x+y}^2}{2(\norm x^2+\norm y^2)}.
+\]
+Set \(\gamma=2623/2785=\cos\varphi\), \(\sigma=936/2785=\sin\varphi\), and use the planar unit directions
+\[
+ \begin{array}{ll}
+ A_0=(1,0),                 & A_1=(\gamma^2-\sigma^2,2\gamma\sigma),\\
+ B_0=(\gamma,\sigma),       & B_1=(\gamma,-\sigma).
+ \end{array}
+\]
+Put the \(A\)'s in the first summand and the \(B\)'s in the second. Let \(J\) be the positive quarter-turn in each plane and write \(x=Ja,\ y=Jb\). Use the following representatives, normalizing each row.
+\[
+\begin{array}{lll}
+\toprule
+ \text{Vertex} & \text{Representative} & \text{Capture}\\
+\midrule
+ A_i,B_j & \text{as above}& 1/2\\
+ z_{ij}\ (ij=00,01,10) & JA_i+JB_j & (1+\gamma)/2\\
+ c & x+y & (1+\cos(3\varphi))/2\\
+ z_b & 15a-7(x-y) & (323+210\sin(3\varphi)-98\cos(3\varphi))/646\\
+ z_a & 15b-7(x-y) & (323+210\sin(3\varphi)-98\cos(3\varphi))/646\\
+\bottomrule
+\end{array}
+\]
+For example, \(15a-7(x-y)\) is perpendicular to \(b\) and \(x+y\). Its squared norm is \(323\). In the identified plane the dot products of \(a\) with \(y\) and of \(x\) with \(y\) are \(\sin(3\varphi)\) and \(\cos(3\varphi)\), respectively. This gives the fourth row. The other edge checks use perpendicular mates in their own planes. Substituting \(\cos(3\varphi)=4\gamma^3-3\gamma\) and \(\sin(3\varphi)=3\sigma-4\sigma^3\) in the sum gives the claimed rational excess. Zero padding or complexification leaves every capture unchanged.
+\end{proof}
+
+\paragraph{A small integer check.}
+For a second witness with smaller coefficients, read the pairs of rows in order \(A_0,A_1,B_0,B_1,z_{00},z_{01},z_{10},c,z_b,z_a\), from left to right.
+\[
+\begin{array}{rrrr|rrrr}
+1&0&0&0 &3&4&0&0\\
+0&0&12&5 &0&0&12&-5\\
+0&13&-5&12 &0&13&5&12\\
+-52&39&-25&60 &-52&39&25&60\\
+130&65&25&60 &52&-39&145&10
+\end{array}
+\]
+The sixteen edge dot products vanish. With denominator \(390\) the capture numerators are \(195,195,195,195,375,375,363,243,305,305\), giving \(7+8/195\).
+
+\begin{corollary}[Amplification]\label{cor:lift}
+For every \(k\ge2,\ m\ge1\), there is a perfect graph on \(m(3k+4)\) vertices with \(\alpha_k=m(3k+1)\) and a rank-\(k\) capture of total \(m(3k+1)+m\Delta\). The binary maximum is unchanged by imposing the complementary color budget in any dimension \(d\ge k+2\).
+\end{corollary}
+\begin{proof}
+Add \(k-2\) independent triples to the ten vertices. Join every two distinct triples completely and join each triple to all ten original vertices. If the selection meets every triple, at least \(k-2\) colors are used on the triples and at most seven original vertices fit. Missing a triple loses three vertices even if all ten original vertices are selected. Taking every triple and the seven shaded vertices attains the bound. Add one new captured coordinate per triple and use its axis for the three vectors of the triple.
+
+Now replace every vertex by \(m\) nonadjacent copies with the same external neighbors and the same vector. A selection projects to a \(k\)-colorable set of originals by choosing one representative per occupied class. Copying the maximizing selection gives equality. Complete joins preserve perfectness by adding clique and chromatic numbers, and nonadjacent copying preserves both numbers on the represented classes of every induced subgraph.
+\end{proof}
+
+\section{Three different optima on one graph}\label{sec:theta}
+
+Let \(\Phi_{d,k}^\F(G)\) denote the maximum total capture in dimension \(d\) when a representation exists, and let \(\Phi_k^\F(G)\) be the supremum over all dimensions \(d\ge k\). Allowing positive contractions makes no difference to a linear objective. For \(k\le |V|\) the unrestricted total is attained in dimension \(|V|\). Indeed, compress \(P\) to the span of the rays. The result is a positive contraction of trace at most \(k\). Embed this span in dimension \(|V|\) and increase eigenvalues up to one to fill any trace deficit. This can only increase the objective, and spectral mixing gives a projection at least as good.
+
+The ordinary theta body \(\THbody(G)\) consists of vectors of squared inner products with a common unit vector, using real representations of arbitrary dimension with orthogonality on edges. Put
+\[
+ \theta_k(G)=\max\left\{\sum_{i\in V}p_i:p\in k\,\THbody(G)\cap[0,1]^V\right\}.
+\]
+This cap agrees with the convexification in the nonnegative weights in \cite[Theorem 2.8]{ch}. The generalized semidefinite program before convexification has a different definition. On a perfect graph \(\THbody(G)\) is the stable-set polytope. Indeed, Bessel gives the upper clique inequalities and the stable-set incidence vectors have coordinate realizations. For convexity, let \(h\) denote the unit vector and replace each \(u_i\) by the projection \(v_i\) of \(h\) onto that ray. Then \(\langle h,v_i\rangle=\norm{v_i}^2=p_i\). Take direct sums of two such systems, scaling each summand, including its handle, by the square root of its mixing weight. The same identities hold with the mixed \(p_i\). Normalize the nonzero vectors and assign a fresh orthogonal axis to each zero vector. This is the Gram construction underlying the theta body \cite{gls}. The perfect-graph clique characterization \cite{chvatal} gives equality. Thus the capped problem on a perfect graph uses exactly \(0\le p_i\le1\) and the clique bounds \(\sum_{i\in K}p_i\le k\).
+
+Carli Silva et al.\ \cite[Theorem 21 and Proposition 22]{cs} proved \(\varphi_k\le\theta_k\) for nonnegative objectives and strict inequality at \(k=3\) on the Kneser graph \(KG(6,2)\). We obtain both strict inequalities, from the coloring optimum to the projection optimum and from there to the capped bound, on the same perfect graph for each \(k\ge2\).
+
+For \(k\ge2\) form \(G_k\) from the five rim vertices and the chord of Figure~\ref{fig:ten}. On each rim edge \(ij\) attach a clique \(Z_{ij}\) of \(k-1\) new vertices, each adjacent to both endpoints and to no other vertices outside its clique. This is a perfect graph on \(5k\) vertices, by the same vertex addition argument.
+
+\begin{theorem}\label{thm:three}
+For each \(k\ge2\) and either field,
+\begin{equation}\label{eq:three}
+ 5k-3=\alpha_k(G_k)<\Phi_k^\F(G_k)
+ <5k-\frac72+\frac{\sqrt2}{2}<\theta_k(G_k)=5k-\frac52 .
+\end{equation}
+The gain over \(\alpha_k\) is at least \(\Delta\), already in dimension \(k+2\). The exact value and all maximizing configurations are determined in Section~\ref{sec:planar}.
+\end{theorem}
+
+\paragraph{Coloring, capture and the fractional bound.}
+Charge each rim vertex half to each incident rim edge as before. On \(ij\) a binary marking has charge at most \(k-1\) for equal endpoint marks and \(k-1/2\) otherwise. At most four rim edges cross the cut, giving \(5k-3\). Take \(a,A_0\) and all attached vertices. This attains the bound and leaves a two-colorable complement. For the representation, keep the improved witness of Theorem~\ref{thm:ten}. Add \(k-2\) new captured axes and use the same axes for the \(k-2\) extra vertices of each attached clique. The score increases by \(5(k-2)\).
+
+For the fractional problem, average the inequalities
+\[
+ p_i+p_j+\sum_{z\in Z_{ij}}p_z\le k,\qquad
+ \sum_{z\in Z_{ij}}p_z\le k-1 .
+\]
+The charge on \(ij\) is at most \(k-1/2\). Setting all rim coordinates to \(1/2\) and all attached coordinates to one satisfies every clique constraint, including the central triangle \(abc\). In fact the complementary sums are at most \(3/2\) on every clique. This gives the last equality in \eqref{eq:three} and places the optimizer in \(\BB_{k,2}\).
+
+\paragraph{Eliminating the attached cliques.}
+We give an exact reduction of the remaining optimization to five vertices. Write \(d=k+\ell\) with \(k,\ell\ge2\). Split each rim ray into \(\xi_i=P u_i\) and \(\eta_i=(I-P)u_i\). Write \(X\) and \(Y\) for their two Gram matrices. Then
+\begin{equation}\label{eq:xy}
+ \begin{gathered}
+ X,Y\succeq0,\quad \rank X\le k,\quad \rank Y\le\ell,\quad \diag(X+Y)=\one,\\
+ (X+Y)_{ij}=0\qquad(ij\text{ a rim edge or the chord}).
+ \end{gathered}
+\end{equation}
+Conversely these conditions give the five rays by factoring separately in the two coordinate subspaces. Let \(\lambda_{ij}\ge\mu_{ij}\) be the eigenvalues of \(X[\{i,j\}]\) and let \(C\) denote the five rim edges. Both eigenvalues lie in \([0,1]\) on every edge.
+
+\begin{lemma}\label{lem:eliminate}
+For either field,
+\[
+ \Phi_{k+\ell,k}^\F(G_k)=5(k-1)+
+ \frac12\max_{X,Y\ \mathrm{satisfying}\ \eqref{eq:xy}}\
+            \sum_{ij\in C}(\lambda_{ij}-\mu_{ij}).
+\]
+If \(k,\ell\ge3\), removing both rank constraints does not change this value. In particular the excess over \(5(k-1)\) is then independent of both parameters.
+\end{lemma}
+\begin{proof}
+Fix \(ij\in C\), put \(U=[u_i\ u_j]\), and write \(P=EE^*\) for an isometry \(E\). For \(R=(I-UU^*)E\), the compression of \(P\) to the orthogonal complement of the two rays is \(RR^*\) on that space. The matrix \(R^*R=I-E^*UU^*E\) has \(k-2\) eigenvalues one and the two values \(1-\mu_{ij},1-\lambda_{ij}\), counting multiplicities. Indeed, \((E^*U)^*(E^*U)=X[\{i,j\}]\), and reversing the factors preserves the nonzero spectrum. The compression has these values and \(d-2-k\) further zeros. Its \(k-1\) largest eigenvalues sum to \(k-1-\mu_{ij}\). In an eigenbasis each eigenvalue contributes with weight in \([0,1]\), the weights summing to \(k-1\) for an attached orthonormal family. Thus this sum is optimal and the corresponding eigenvectors attain it. The choices on different edges are independent. Adding \((p_i+p_j)/2=(\lambda_{ij}+\mu_{ij})/2\) proves the formula.
+
+For the final assertion, use the elementary chordal completion argument of \cite{dancis}. See also Laurent \cite{laurent} for completions of series-parallel graphs. Retain the entries on the additional pair \(aA_0\) in each Gram matrix. Factor the three principal triangles
+\[
+ \{a,B_0,A_0\},\quad \{a,A_0,b\},\quad \{a,b,c\}
+\]
+in dimension three. Starting at the middle triangle, align each neighbor on its shared pair by an orthogonal or unitary map. Equal Gram matrices on that pair define an isometry of their spans even in the dependent case. Extend to the full three-dimensional spaces. Do this separately for \(X\) and \(Y\). The resulting rank-at-most-three pair preserves every entry needed by the constraints and objective.
+\end{proof}
+
+\paragraph{The geometric upper bound.}
+The next calculation uses a unit-vector cut bound \cite{gw} and the four-term Bell inequality in its vector form \cite{chsh,tsirelson}. We give this short argument for the non-strict estimate because it also motivates the sharper edge calculation in Section~\ref{sec:planar}.
+
+Put \(p_i=X_{ii}\), \(s_i=1-2p_i\), \(M_i=\eta_i\xi_i^*\), and \(w_i=(s_i,2M_i)\). Give the matrix coordinate the real inner product \(\operatorname{Re}\tr(M_i^*M_j)\). Then
+\[
+ \norm{w_i}^2=s_i^2+4p_i(1-p_i)=1,\qquad
+ w_i\cdot w_j=1-2p_i-2p_j+4t_{ij},
+ \qquad t_{ij}=p_i p_j-|X_{ij}|^2
+\]
+on every core edge, because \(\tr(M_i^*M_j)=Y_{ij}X_{ji}=-|X_{ij}|^2\). By Lemma~\ref{lem:eliminate} the charge on \(ij\in C\) is at most
+\begin{equation}\label{eq:charge}
+ k-1-\mu_{ij}+\tfrac12(p_i+p_j)
+ \ \le\ k-1+\frac{1-w_i\cdot w_j}{4},
+\end{equation}
+since \(t_{ij}=\lambda_{ij}\mu_{ij}\le\mu_{ij}\).
+
+On the triangle \(T=\{a,b,c\}\), one has \(0\preceq X[T]\preceq I\). Expanding the two determinants gives
+\[
+ 1+\sum_{ij\in\binom T2} w_i\cdot w_j
+  =4\bigl(1-\sum_{i\in T}p_i+\sum_{ij\in\binom T2}t_{ij}\bigr)
+  =4\bigl(\det(I-X[T])+\det X[T]\bigr)\ge0 .
+\]
+Write \(A=w_a,\ B=w_b,\ U=w_{B_0},\ V=w_{A_0}\). The three-edge path together with a negative copy of the chord gives
+\begin{equation}\label{eq:chsh}
+ A\cdot(U-B)+V\cdot(U+B)
+ \ge-\norm{U-B}-\norm{U+B}\ge-2\sqrt2,
+\end{equation}
+where the squared norms sum to four. Adding the determinant bound for \(T\) cancels the chord. Thus \(\sum_{ij\in C} w_i\cdot w_j\ge-1-2\sqrt2\). Summing \eqref{eq:charge} gives the asserted upper estimate with a weak inequality. To see strictness, apply the independent formula of Theorem~\ref{thm:planar} below with \(L=3\). The terms \(3\cos(\gamma/3)\) and \(\sqrt{1+\sin^2\gamma}\) have maxima \(3\) and \(\sqrt2\) at different points of a compact interval. Their sum is therefore strictly below \(3+\sqrt2\). This proves Theorem~\ref{thm:three}. The later argument uses only Lemma~\ref{lem:eliminate} and the counting argument above.
+
+\section{Infinitely many minimal obstructions}\label{sec:chain}
+
+Adding isolated vertices to the ten-vertex example gives arbitrarily large counterexamples. We now construct arbitrarily large failures for which every proper induced subgraph has exact rounding. In fact each proper induced subgraph \(H\) satisfies
+\begin{equation}\label{eq:box}
+ \BB_{r,s}(H)=\HH_{r+s,r}(H)\qquad(r,s\in\mathbb Z_{\ge0}).
+\end{equation}
+This condition asks about simultaneous clique inequalities with integral color budgets. Box-perfectness concerns total dual integrality with added coordinate bounds \cite{cameron,dzz}.
+
+Take an odd integer \(L\ge3\). Begin with the path \(a=v_0,\ldots,v_L=b\) and add the edge \(ab\). We may add any further edges between path vertices of opposite parity. The fan choice joins \(a\) to every odd-indexed vertex. Complete the triangle \(abc\) with a new vertex \(c\), and attach a single tip on each of the \(L+2\) edges of the rim \(v_0,\ldots,v_L,c,v_0\). Denote the tips on \(ac\) and \(bc\) by \(z_a,z_b\). Each tip has just its two endpoints as neighbors. The resulting graph \(H_L\) is perfect by simplicial addition to a bipartite graph. Its triangles are exactly \(abc\) and the \(L+2\) triangles on the rim. When \(L=3\) it is \(G_2\).
+
+\begin{theorem}\label{thm:chain}
+For every such \(H_L\), the maximum size of a two-colorable set is \((3L+5)/2\), also with a two-colorable complement. A real rank-two projection in dimension four exceeds this value by at least \(7/34-1/L>0\) for \(L\ge5\), and by \(\Delta\) for \(L=3\). Every proper induced subgraph satisfies \eqref{eq:box}.
+\end{theorem}
+\begin{proof}
+Charge endpoints and tips as in Figure~\ref{fig:ten}. The odd rim has at most \(L+1\) cut edges, so the total is at most \(L+2+(L+1)/2\). Select the even path vertices and all tips, leaving \(c\) unselected. Neither class contains a triangle, so both are bipartite by perfectness. This attains the bound.
+
+\paragraph{A representation for the long path.}
+For \(L\ge5\) set
+\[
+ q_j=\frac{(L^2-j^2,\,2Lj)}{L^2+j^2}\qquad(0\le j\le L).
+\]
+As in Section~\ref{sec:ten}, use the diagonal plane of \(\R^2\oplus\R^2\). Represent \(v_j\) by \(q_j\) in the first summand for even \(j\) and in the second for odd \(j\). This respects all allowed extra edges. Path vertices have capture \(1/2\). On edge \(j,j+1\) use the sum of the two quarter-turned vectors in their respective planes, normalized. The tip capture is
+\[
+ \frac{1+q_j^\top q_{j+1}}2
+  =1-\frac{L^2}{(L^2+j^2)(L^2+(j+1)^2)}\ \ge\ 1-\frac1{L^2}.
+\]
+Using axes \(e_1,e_2\) and \(f_1,f_2\) for the summands, we have \(a=e_1,\ b=f_2\). Put \(x=e_2,\ y=-f_1\), and take normalized representatives
+\[
+ c:\ x+y,\qquad z_b:\ 3a+2(x-y),\qquad z_a:\ 3b+2(x-y).
+\]
+The closing orthogonalities follow by inspection. The captures are \(1/2,29/34,29/34\), respectively. Thus the total is at least
+\[
+ \frac{L+1}2+L-\frac1L+\frac12+\frac{29}{17}
+    =\frac{3L+5}2+\frac7{34}-\frac1L .
+\]
+For \(L=3\) use Theorem~\ref{thm:ten}.
+
+\paragraph{A law on every proper induced subgraph.}
+Fix such a subgraph \(H\) and \(p\in\BB_{r,s}(H)\). The inclusion from right to left in \eqref{eq:box} holds by counting on a clique. To prove the other direction we construct a law with marginals \(p\). The roles of the two budgets can be exchanged by replacing \(p\) by \(\one-p\).
+
+For \(\min(r,s)\le1\) the same argument works on every perfect graph. By symmetry assume \(r\le s\). If \(r=0\), then \(p=0\) and perfectness gives the remaining coloring. If \(r=1\), the perfect-graph stable-set description \cite{chvatal} represents \(p\) by a law on stable sets. Every clique larger than \(s\) has expected selected count at least \(|K|-s\ge1\), while each stable set selects at most one there. Thus \(|K|-s=1\) and every positive-mass atom selects exactly one vertex of each such clique. Perfectness gives the complementary coloring.
+
+Assume henceforth \(r,s\ge2\). A budget of two forbids a monochromatic triangle on its side. These are the only possible obstructions, by perfectness and the clique number bound. We assign each vertex \(i\) an arc of length \(p_i\) on the circle \(\R/\mathbb Z\), selecting it when a common uniform point belongs to that arc.
+
+For an anchor \(\beta\), write \(B(\beta,x)=(\beta-x,\beta]\) and \(F(\beta,x)=(\beta,\beta+x]\) modulo one. Length zero gives the empty arc and length one gives the full circle. The key triple is
+\begin{equation}\label{eq:arc}
+ B(\beta,x),\qquad F(\beta,y),\qquad B(\beta-x,z).
+\end{equation}
+A triple hit implies \(x+y+z>2\), and a triple miss implies \(x+y+z<1\). Indeed, in coordinates \(t\in(0,1]\) measured from \(\beta\), the coordinate from \(\beta-x\) is \(t+x\) when \(t\le1-x\) and \(t+x-1\) otherwise. A triple hit requires
+\(t>1-x,\ t\le y,\ t+x-1>1-z\). A triple miss requires
+\(t\le1-x,\ t>y,\ t+x\le1-z\). These imply the two strict inequalities. The first arc is also \(F(\beta-x,x)\). Thus each of the pairs consisting of the first arc and one of the others is a backward and a forward arc at a common anchor. Either pair can itself take a third arc by the same rule.
+
+Assign length zero to deleted vertices for the construction. There are two cases.
+\begin{enumerate}
+\item If a path triangle is broken, choose its edge \(v_jv_{j+1}\). Use \eqref{eq:arc} for \((c,a,b)\) at anchor zero, so both pairs \(ca,cb\) can take their respective tips. Alternate forward and backward at zero from \(a\) through \(v_j\). Alternate backward and forward at \(-p_c\) from \(b\) through \(v_{j+1}\) in reverse order. Each intact path triangle can now take its tip, since no intact triangle uses the chosen break.
+\item If all path triangles are intact, all path vertices survive. Properness then breaks at least one of the two tip triangles on \(ac,bc\). Alternate orientations along the path at one anchor. Since \(L\) is odd, \(a,b\) have opposite orientations. Choose their order in \eqref{eq:arc} as \((a,b,c)\) or \((b,a,c)\), putting the endpoint of any surviving tip triangle first. This completes \(abc\) and makes the needed pair with \(c\) available. Every intact path triangle takes its tip as before.
+\end{enumerate}
+Any unassigned surviving tip can use any arc of its prescribed length. On each intact triangle, the upper bound in \(\BB_{r,s}\) precludes a triple hit if \(r=2\), and the lower bound precludes a triple miss if \(s=2\). Cut the circle at all arc endpoints, including an arbitrary cut if needed. Use the right endpoint of each interval with probability equal to the interval length. Membership is constant there by the half-open convention, so this finite law has the required marginals and both colorings.
+\end{proof}
+
+\begin{corollary}\label{cor:forbidden}
+Even among perfect graphs, no finite list of forbidden induced subgraphs characterizes equality in Theorem~\ref{thm:positive} for all dimensions and ranks, or just for \(d=4,\ k=2\). The same holds for \eqref{eq:box} for all budgets, and for equality of the closed convex lower hull in vertex dimension with \(\PP_k\) for all ranks.
+\end{corollary}
+\begin{proof}
+For a proper induced subgraph, \eqref{eq:box} and the inclusions of Section~\ref{sec:rounded} imply capture rounding at every dimension and rank. Taking the lower hull in vertex dimension gives the one-sided assertion. The full graphs fail all these tests by Theorem~\ref{thm:chain}, using zero padding where necessary. A failing graph larger than every member of a proposed finite list would have to contain a forbidden member as a proper induced subgraph. That member would itself pass the test, a contradiction.
+\end{proof}
+
+\section{An exact uniform optimum}\label{sec:planar}
+
+The same calculation determines the optimum for every odd path length.
+Fix odd \(L\ge3\) and \(k\ge2\). Join the ends of a path
+\(a=v_0,\ldots,v_L=b\) by a chord \(ab\), and allow arbitrary additional
+edges between path vertices of opposite parity. Complete the triangle
+\(abc\). On each of the \(L+2\) edges of the rim
+\(v_0,\ldots,v_L,c,v_0\) attach a separate clique of \(k-1\) vertices,
+each adjacent to both endpoints. Write \(G_{L,k}\) for any resulting
+graph. Thus \(G_{3,k}=G_k\). The path vertices induce a bipartite graph,
+and all later additions are simplicial.
+
+\begin{theorem}[Exact capture on the decorated rims]\label{thm:planar}
+For either field and all \(k,\ell\ge2\), put
+\(F_L(\gamma)=L\cos(\gamma/L)+\sqrt{1+\sin^2\gamma}\). Then
+\begin{equation}\label{eq:planar}
+ \Phi_k^\F(G_{L,k})=\Phi_{k+\ell,k}^\F(G_{L,k})
+  =(L+2)(k-1)+\tfrac12\max_{0\le\gamma\le\pi/2} F_L(\gamma).
+\end{equation}
+The maximizing angle is the unique solution in \((0,\pi/2)\) of
+\[
+ \frac{\sin\gamma}{\sin(\gamma/L)}
+ \frac{\cos\gamma}{\sqrt{1+\sin^2\gamma}}=1.
+\]
+The binary maximum is \((L+2)(k-1)+(L+1)/2\), also with the
+complementary color budget. The capped theta value is
+\((L+2)(k-1/2)\). The gain over the binary maximum increases strictly with
+\(L\) and tends to \((\sqrt2-1)/2\).
+\end{theorem}
+
+\begin{proof}
+The half-edge count of Section~\ref{sec:theta} gives the binary bound,
+since a cut of the odd rim crosses at most \(L+1\) edges. Select the
+even-indexed path vertices and all attached vertices. This attains the
+bound, and the complement is bipartite. Indeed the selected core is independent
+and every attached clique sees just one selected endpoint or none.
+As in Section~\ref{sec:theta}, averaging two clique constraints on
+each edge gives charge at most \(k-1/2\). The assignment one on the
+attached cliques and one half on the rim attains it, since the
+undecorated core has no clique larger than three. Perfectness gives
+the asserted capped theta value.
+
+Write \(X,Y\) for the captured and complementary Gram matrices of the
+rim rays as in \eqref{eq:xy}, and put \(p_i=X_{ii}\).
+On each edge \(ij\) write \(g_{ij}=\lambda_{ij}-\mu_{ij}\) for the
+gap between the eigenvalues of \(X[\{i,j\}]\). The proof of
+Lemma~\ref{lem:eliminate} applies separately to every attached clique.
+Thus the optimum for fixed rim rays and projection is
+\((L+2)(k-1)+S/2\), where \(S\) is the sum of the rim gaps.
+The chord does not contribute to \(S\).
+
+\paragraph{A family attaining the proposed values.}
+Let \(e(t)=(\cos t,\sin t)\) and \(J\) be the positive quarter-turn.
+Project onto the diagonal plane in \(\R^2\oplus\R^2\).
+For any \(0\le\gamma\le\pi/2\), place \(v_j\) along \(e(j\gamma/L)\)
+in the first summand for even \(j\) and the second for odd \(j\).
+This respects every allowed extra edge. Take
+\(c=(Je(0),Je(\gamma))/\sqrt2\).
+Path vertices have capture \(1/2\), and every path gap is
+\(\cos(\gamma/L)\). At \(c\) the capture is \((1+\cos\gamma)/2\),
+and the two projected inner products with \(a,b\) have magnitude
+\(\sin\gamma/(2\sqrt2)\). Both remaining gaps are therefore
+\(\sqrt{1+\sin^2\gamma}/2\), giving \(S=F_L(\gamma)\). Add \(k-2\)
+selected and \(\ell-2\) complementary coordinate axes, and choose each
+attached clique optimally in the enlarged space. Complexification
+preserves the value.
+
+For fixed positive \(\gamma\), \(L(\cos(\gamma/L)-1)\) increases
+strictly with \(L\) to zero. Its derivative is
+\(\cos t-1+t\sin t>0\) for \(t=\gamma/L\in(0,\pi/2)\), by differentiation
+in \(t\). In particular, with \(\gamma_0=3\arcsin(1/3)<\pi/2\),
+\begin{equation}\label{eq:rim-witness}
+ F_L(\gamma_0)-L\ \ge\
+ F_3(\gamma_0)-3=2\sqrt2+\frac{\sqrt{1258}}{27}-3>1+\frac2{15}.
+\end{equation}
+
+\paragraph{Two edge quantities.}
+The upper bound will use neither rank cap. On each edge, including the
+chord, set
+\[
+ d_{ij}=\sqrt{\det X[\{i,j\}]},\qquad
+ e_{ij}=\sqrt{\det Y[\{i,j\}]},\qquad
+ A_{ij}=d_{ij}-e_{ij},\qquad B_{ij}=d_{ij}+e_{ij}.
+\]
+The two blocks sum to the identity. Omitting edge subscripts,
+\(d^2=\lambda\mu\) and \(e^2=(1-\lambda)(1-\mu)\). Thus \(B\le1\)
+by Cauchy--Schwarz, and
+\begin{equation}\label{eq:rim-identities}
+ AB=p_i+p_j-1,\qquad
+ g^2=(1-A^2)(1-B^2),\qquad
+ g\le\min(p_i+p_j,2-p_i-p_j).
+\end{equation}
+We need only treat \(S>L+1\), by \eqref{eq:rim-witness}.
+Starting at a given rim vertex and alternating the two upper bounds
+on \(g\) gives \(S\le L+1+2p_i\) and \(S\le L+1+2(1-p_i)\).
+Consequently all \(p_i\) lie strictly between zero and one.
+
+\paragraph{The triangle.}
+Put \(z=A_{ab}^2\le w=B_{ab}^2\). We claim
+\begin{equation}\label{eq:rim-triangle}
+                g_{ac}+g_{bc}\le\sqrt{(1+z)(1+w)}.
+\end{equation}
+Let \(T=X[\{a,b,c\}]\), so \(0\preceq T\preceq I\). Set
+\[
+ D=\operatorname{adj}T,\quad E=\operatorname{adj}(I-T),\quad
+ \delta=\det T+\det(I-T),\quad
+ m_i=D_{ii}+E_{ii},\quad y_i=\sqrt{D_{ii}E_{ii}}.
+\]
+The adjugates are positive semidefinite and commute. Indeed in an
+eigenbasis for \(T\) the entry of \(D\) corresponding to eigenvalue
+\(t_i\) is the product \(D_i'\) of the other two eigenvalues, and
+similarly for \(E_i'\) with eigenvalues \(1-t_j\). This remains valid
+at singular matrices by continuity. Since
+\(\delta=t_iD_i'+(1-t_i)E_i'\) lies between \(D_i'\) and \(E_i'\),
+\[
+             DE\preceq\delta(D+E-\delta I).
+\]
+Also \(\sum_i m_i=1+2\delta\) by expansion.
+Write \(m=m_c,\ P=y_c,\ Q=y_a+y_b\). The principal two-by-two
+minor bounds give \(|D_{ci}E_{ic}|\le P y_i\), whence
+\[
+ P^2-Q^2\le2P(P-Q)\le2(DE)_{cc}\le2\delta(m-\delta).
+\]
+For the edge opposite \(i\) the two quantities \(1-A^2,1-B^2\)
+are \(1-m_i+2y_i,1-m_i-2y_i\). Applying Cauchy--Schwarz to the two
+gaps gives
+\[
+ \begin{aligned}
+ (g_{ac}+g_{bc})^2
+ &\le(1+m-2\delta)^2-4Q^2\\
+ &\le(1+m)^2-4P^2-4\delta(1-m+\delta)
+ \le (1+z)(1+w).
+ \end{aligned}
+\]
+Here \(m=d_{ab}^2+e_{ab}^2\le1\), and
+\((1+m)^2-4P^2=(1+z)(1+w)\). This proves \eqref{eq:rim-triangle}.
+
+\paragraph{The path.}
+Put \(U=\sum_{\rm path}A_{ij}^2,\ r=\sum_{\rm path}B_{ij}^2\).
+The alternating sum of \(A_{ij}B_{ij}\) along the odd path telescopes
+to \(A_{ab}B_{ab}\) by \eqref{eq:rim-identities}. Cauchy--Schwarz
+on this sum and then on the path gaps gives
+\begin{equation}\label{eq:rim-combined}
+ Ur\ge zw,\qquad
+ S\le\sqrt{(L-U)(L-r)}+\sqrt{(1+z)(1+w)} .
+\end{equation}
+We also need the angular bound
+\begin{equation}\label{eq:rim-angular}
+ r\ge L\sin^2(\gamma/L),\qquad \gamma=\arcsin\sqrt w .
+\end{equation}
+
+For path vertices, use \(i\) to denote \(v_i\). Define
+\[
+ \alpha_{ij}=\arccos\frac{|X_{ij}|}{\sqrt{p_i p_j}},\qquad
+ \beta_{ij}=\arccos\frac{|Y_{ij}|}{\sqrt{(1-p_i)(1-p_j)}},\qquad
+ \omega_{ij}=\alpha_{ij}+\beta_{ij}.
+\]
+These are the two angles between the respective complex or real lines
+and their sum. Each angle separately satisfies the triangle inequality.
+Indeed, normalize the vectors and choose phases along a path to make
+successive products real and nonnegative. The real spherical triangle
+inequality bounds the endpoint angle, which can only decrease on taking
+the absolute value of the endpoint inner product. Thus
+\(\omega_{ab}\le\sum_{\rm path}\omega_{ij}\).
+
+Set \(s_i=(-1)^i(2p_i-1)\) and \(h_i=2\sqrt{p_i(1-p_i)}\).
+On each path edge and on the chord one has
+\[
+ 1-2B_{ij}^2=s_i s_j+h_i h_j\cos\omega_{ij}.
+\]
+To see this, the indices have opposite parity,
+\(h_i h_j\cos\alpha_{ij}\cos\beta_{ij}=4|X_{ij}|^2\), and
+\(h_i h_j\sin\alpha_{ij}\sin\beta_{ij}=4d_{ij}e_{ij}\).
+Place points \((h_i\cos t_i,h_i\sin t_i,s_i)\) on the ordinary unit
+sphere. Take \(t_0=0\) and choose consecutive increments in
+\([0,\omega_{i,i+1}]\) summing to \(\omega_{ab}\). The endpoint
+spherical distance is exactly \(2\gamma\), and each step has length
+at most \(2\arcsin B_{ij}\), since every \(\omega_{ij}\le\pi\).
+Hence \(\gamma\le\sum_{\rm path}\arcsin B_{ij}\).
+
+Decrease these nonnegative angles to have sum \(\gamma\le\pi/2\).
+For \(x,y\ge0\) with \(x+y\le\pi/2\),
+\[
+ \sin^2x+\sin^2y=1-\cos(x+y)\cos(x-y)\ge2\sin^2((x+y)/2).
+\]
+Among minimizers of the sine-square sum on the compact simplex with
+this fixed total, take one minimizing the sum of angle squares.
+Averaging two unequal coordinates contradicts this choice. The angles
+are therefore equal, proving \eqref{eq:rim-angular}.
+
+\paragraph{Combining the bounds.}
+If \(r\ge w\), then \(U+r\ge z+w\) by \eqref{eq:rim-combined} and
+\((r-z)(r-w)\ge0\), with the zero case immediate. Arithmetic--geometric
+means in \eqref{eq:rim-combined} would give \(S\le L+1\). Thus
+\(0<r<w\), using \eqref{eq:rim-angular} to exclude zero.
+Put \(q=w/r>1\), so \(U\ge qz\) and
+\begin{equation}\label{eq:rim-scalar}
+ S\le\sqrt{(L-qz)(L-w/q)}+\sqrt{(1+z)(1+w)}.
+\end{equation}
+If \(q\le5/3\), Cauchy--Schwarz with second coordinates
+\(\sqrt{q(1+z)}\) and \(\sqrt{(1+w)/q}\) gives
+\[
+ S\le\sqrt{(L+q)(L+1/q)}
+   \le\sqrt{(L+1)^2+4L/15}< L+1+2/15.
+\]
+The witness \eqref{eq:rim-witness} exceeds this bound.
+
+For \(q\ge5/3\), the right-hand side of \eqref{eq:rim-scalar}
+is concave in \(z\). Its derivative at zero is
+\[
+ \tfrac12\bigl(\sqrt{1+w}-q\sqrt{1-w/(Lq)}\bigr)<0,
+\]
+since \(q^2-qw/L-(1+w)\ge q^2-q/3-2>0\).
+It is therefore at most its value at zero. By \eqref{eq:rim-angular},
+\[
+ S\le\sqrt{L(L-r)}+\sqrt{1+w}
+    \le L\cos(\gamma/L)+\sqrt{1+\sin^2\gamma}.
+\]
+This matches the construction. Smaller ambient dimensions cannot
+improve the value, by adjoining unused complementary axes.
+
+\paragraph{The maximizing angle.}
+For \(0<\gamma<\pi/2\), divide \(F_L'(\gamma)\) by
+\(\sin(\gamma/L)\). The result is the left-hand side of the stated
+equation minus one. The ratio
+\[
+ \frac{\sin\gamma}{\sin(\gamma/L)}
+    =1+2\sum_{j=1}^{(L-1)/2}\cos(2j\gamma/L)
+\]
+decreases strictly. Thus the left-hand side decreases from \(L\) to zero,
+proving uniqueness. Strict increase of the gain follows from the
+strict increase of \(F_L(\gamma)-L\) at each fixed positive angle.
+The bound \(F_L(\gamma)-L\le\sqrt2\) and the limit at
+\(\gamma=\pi/2\) give the asserted limiting gain. More precisely, at the maximizing
+angle \(\gamma_L\) the equation gives
+\(\pi/2-\gamma_L=O(L^{-1})\). Indeed, for any fixed interior angle the
+left side eventually exceeds one, so \(\gamma_L\to\pi/2\), and then
+\(\cos\gamma_L=O(L^{-1})\). Taylor expansion yields
+\[
+ \Phi_k^\F(G_{L,k})-\alpha_k(G_{L,k})
+   =\frac{\sqrt2-1}{2}-\frac{\pi^2}{16L}+O(L^{-2}).
+\]
+\end{proof}
+
+At \(L=3\) put \(s=\sin^2(\gamma/3)\).
+Then \(F_3(\gamma)=3\sqrt{1-s}+\sqrt{1+s(3-4s)^2}\), and the
+maximizing equation becomes
+\[
+ (3-4s)^2\big((1-4s)^2(1-s)-s\big)=1.
+\]
+Both sides of the unsquared equation are positive for \(0<s<1/4\).
+The left side above exceeds one at \(1/9\) and is below one at \(1/8\).
+For its unique root \(s_*\) in that interval,
+\[
+ \Phi_k^\F(G_k)
+ =5(k-1)+\frac{3\sqrt{1-s_*}+\sqrt{1+s_*(3-4s_*)^2}}2
+ \approx 5(k-2)+7.0710472051 .
+\]
+
+The polynomial difference changes sign between
+\(0.11288388921793\) and \(0.11288388921794\), as can be checked
+by clearing denominators. The rational realization in
+Theorem~\ref{thm:ten} falls short by less than \(4.46\cdot10^{-7}\).
+
+\begin{corollary}[Equality on the rim]\label{cor:rim-rigidity}
+Fix an optimal projection representation in Theorem~\ref{thm:planar},
+in dimension \(k+\ell\) with \(k,\ell\ge2\).
+After orthonormal changes of coordinates and individual unit phases,
+the rim lies in \(\F^2\oplus\F^2\), with projection there onto the
+diagonal plane. With \(\theta=\gamma/L\) for the unique maximizing
+angle, let \(q_j=(\cos(j\theta),\sin(j\theta))\).
+The path has \(v_j=q_j\) in the first summand at even indices and in
+the second at odd indices. The remaining vertex is
+\[
+                 c=(Jq_0,\ \pm Jq_L)/\sqrt2.
+\]
+Each attached clique spans the uniquely maximizing subspace for its
+edge, with any orthonormal basis allowed. In particular at rank two
+its one tip is determined as a line.
+\end{corollary}
+\begin{proof}
+Use the proof and notation of Theorem~\ref{thm:planar}. Equality
+requires \(q>5/3\) by \eqref{eq:rim-witness}. Strict decrease from
+zero in \eqref{eq:rim-scalar} forces \(z=0\), and equality in
+\eqref{eq:rim-combined} then forces \(U=0\). Thus all path edges have
+\(A_{ij}=0\), so \(p_i+p_j=1\). The spherical heights \(s_i\)
+are consequently constant.
+
+Equality in \eqref{eq:rim-angular} implies
+\(\arcsin B_{i,i+1}=\theta\) for every step. Indeed reducing any
+positive angle strictly lowers the sine-square sum, and averaging
+unequal angles is strict when the total is \(\gamma<\pi/2\).
+The auxiliary points on the sphere have successive distances
+at most \(2\theta\), while their endpoints have distance
+\(2\gamma=2L\theta<\pi\). Hence they lie at equal spacings on
+the unique shortest great-circle arc. Their common height is zero:
+a plane of constant nonzero height intersects such a great circle
+in at most two points. It follows that each path vertex has
+\(p_i=1/2\).
+
+Write the path ray as \((\xi_i,\eta_i)\) in the selected and
+complementary spaces. Then
+\(|X_{i,i+1}|=\tfrac12\cos\theta\) and
+\(|X_{ab}|=\tfrac12\cos\gamma\) by \eqref{eq:rim-identities}
+and the definitions of \(A,B\). Choose common phases on the two
+components at each vertex so the successive \(X\)-products are
+positive. In each sequence
+\[
+                   \sqrt2\,\xi_i,\qquad
+                   (-1)^i\sqrt2\,\eta_i
+\]
+successive inner products equal \(\cos\theta\), while the endpoint
+inner product has modulus \(\cos\gamma\). On the underlying real
+sphere the endpoint distance is therefore at least \(\gamma\)
+and at most \(L\theta=\gamma\). Each sequence is the indicated
+great-circle arc. Its starting vector and the normalized component
+of its next vector perpendicular to it are orthonormal even over
+\(\C\), since the inner product is real. In these two bases the
+path rays are \((q_j,(-1)^j q_j)/\sqrt2\). Passing to the sum and
+difference coordinates gives the asserted form and projection.
+
+Equality in \eqref{eq:rim-triangle} requires \(\delta=0\), by the
+strict loss \(4\delta(1-m+\delta)\) when \(\delta>0\). Thus both
+triangle matrices are singular. Their chord blocks are nonsingular
+because \(0<\gamma<\pi/2\), so each has rank two. The ray at \(c\)
+therefore belongs to the same four-dimensional space. Orthogonality to
+\(a,b\) puts it in the form \((xJq_0,yJq_L)\) with
+\(|x|^2+|y|^2=1\). Its capture is
+\(1/2+\operatorname{Re}(\overline{x}y)\cos\gamma\).
+The two projected inner products have magnitudes
+\(|y|\sin\gamma/2\) and \(|x|\sin\gamma/2\). Hence
+\[
+ (g_{ac}+g_{bc})^2
+ \le 2(g_{ac}^2+g_{bc}^2)
+ =4\operatorname{Re}(\overline{x}y)^2\cos^2\gamma+2\sin^2\gamma
+ \le1+\sin^2\gamma .
+\]
+Equality forces \(|x|=|y|=1/\sqrt2\) and \(x=\pm y\), as claimed.
+
+Finally each edge gap is strictly positive. In the compression
+of Lemma~\ref{lem:eliminate} this gives a strict gap between its
+\((k-1)\)-st and \(k\)-th largest eigenvalues. Equality in the trace
+bound forces all weight onto the top \(k-1\) eigendirections. Thus
+each attached clique spans that subspace, and every choice of
+orthonormal basis in it attains the same total.
+\end{proof}
+
+\paragraph{Uniqueness for fixed rays.}
+For any fixed representation attaining the optimum, the maximizing
+projection is unique. In particular every optimal positive contraction
+of trace \(k\) on these rays is a projection.
+
+To prove this, fix the coordinates and phases of
+Corollary~\ref{cor:rim-rigidity} for a maximizing projection \(P\).
+The path spans the four-dimensional space \(W\) of that corollary:
+the even vertices \(0,2\) and odd vertices \(1,3\) span their respective
+planes. For a second maximizing projection \(P'\) on the same rays,
+this same \(W\) is invariant. The vertex phases needed to put its path
+in canonical form are constant within each parity class, since the
+inner products within that class are the fixed positive numbers
+\(\cos((i-j)\theta)\). Thus in the original coordinates
+\[
+           P'|_W=\tfrac12
+           \begin{pmatrix}I&\lambda I\\\overline\lambda I&I\end{pmatrix},
+           \qquad |\lambda|=1.
+\]
+Inside \(W\), the orthogonal complement of the first edge has basis
+\((Jq_0,0),(0,Jq_1)\). In this basis the compression of \(P'\) has
+diagonal entries \(1/2\) and upper-right entry
+\(\lambda\cos\theta/2\), so its top line is spanned by
+\((\lambda,1)\). This line is fixed by the representation: it is the
+intersection of \(W\) with the span of the first attached clique.
+Applying the same observation to \(P\) forces \(\lambda=1\).
+The intersection of that clique span with \(W^\perp\) is the full
+\((k-2)\)-dimensional selected subspace outside \(W\) for either
+projection. Therefore \(P'=P\). In a spectral mixture of an optimal
+positive contraction each projection of positive weight must maximize
+the same objective on the same rays. Uniqueness proves the claim.
+
+The same four-dimensional calculation treats unequal weights along the path. Appendix~\ref{app:rim} determines the interval of closing weights for which the projection beats the best binary profile.
+
+\section{Computing a list of colorings}\label{sec:list}
+
+Theorem~\ref{thm:positive} gives an exact distribution by separation. We next ask what can be computed from a given subspace and a given representation. A direct expansion of the exterior power could be costly.
+
+\begin{theorem}\label{thm:list}
+Suppose we are given a poset on $n\ge1$ vertices, nonzero representatives of orthogonal rays for its incomparability graph, and a full column rank $d\times k$ matrix $E$ for the subspace. All coordinates are rational or Gaussian rational. For rational $0<\varepsilon<1$ we can deterministically produce a list of at most $\lceil2n/\varepsilon^2\rceil$ sets with repetitions allowed. Each comes with both colorings in the prescribed palettes. Every inclusion frequency differs from its prescribed marginal by at most $\varepsilon$. Bit complexity is polynomial in the explicit input length and $1/\varepsilon$.
+\end{theorem}
+\begin{proof}
+For $k=0$ or $d$ use the empty or full set and a chain partition of the other side. Otherwise write $R_i=u_i u_i^*/(u_i^*u_i)$ for the ray projections and $P=E(E^*E)^{-1}E^*$. Order the vertices by a linear extension. With the normalized wedge $h$ of the columns of $E$ and the operators of Section~\ref{sec:order}, consider
+\[
+ f(x)=\frac{\det(E^*\,[\prod_{i=1}^n(I-R_i+x_iR_i)]\,E)}{\det(E^*E)}
+      =\sum_{b\in\{0,1\}^n}c_b x^b,\qquad
+ c_b=h^*D_bh .
+\]
+The second equality follows by taking exterior powers. The polynomial is multiaffine and every nonzero coefficient witnesses an admissible word by the clique argument in Section~\ref{sec:order}. Coefficients need not be positive. At $\one$ the value is one and $\partial_i f(\one)=p_i=\tr(R_iP)$. On the unit torus the factors are unitary after complexification, so $|f|\le1$.
+
+\paragraph{An integer objective.}
+Take integer weights $w_i$ of either sign. Set $W=\sum_i|w_i|$, $C=\sum_i(-w_i)_+$ and
+\[
+             g(z)=z^C f(z^{w_1},\ldots,z^{w_n}).
+\]
+All exponents are nonnegative and the degree $s$ is at most $W$. We have $g(1)=1$ and $g'(1)=C+w\cdot p$. The reversed polynomial $z^s g(1/z)$ has modulus at most one on the unit circle and therefore on the disk. Its real part at $1$ is one, so the derivative along the real radius at $1$ is nonnegative. This gives $s-g'(1)\ge0$ since $g'(1)$ is real. Thus the highest surviving degree has score $s-C\ge w\cdot p$. Cancellation could have removed higher scores.
+
+\paragraph{Recovering one word.}
+Find $s$ by rational interpolation at $z=1,\ldots,W+1$. If $A$ and $B$ are the disjoint sets of positions already forced to one and zero, use
+\[
+ [z^s t^{|A|}]\,z^C f(x),\qquad
+ x_i=\begin{cases}
+ t z^{w_i}& i\in A,\\
+ 0 & i\in B,\\
+ z^{w_i}&\text{otherwise}.
+ \end{cases}
+\]
+Multiaffinity makes this exactly the sum of coefficients of all completions with the target score. The root sum is nonzero and each parent sum is the sum for its two children. Retain a nonzero child at every step. The resulting leaf satisfies $c_b\ne0$ and $w\cdot b\ge w\cdot p$.
+
+These are bivariate interpolations of degree at most $(W,n)$ at positive integer $z$ as above and $t=0,\ldots,n$. Bit complexity for one selection is polynomial in the input length and $W$. The powers at these arguments have $O(1+W\log(W+2))$ bits. Clear a common denominator per factor. Integer matrix product lengths grow by at most the sum of the factor entry lengths plus $O(n\log(d+1))$. Determinants and interpolation have polynomial bit bounds by minor bounds and fraction-free elimination, also over Gaussian rationals. No exterior-power matrix is stored. The dependence on integer weights alone is pseudopolynomial.
+
+\paragraph{From objectives to frequencies.}
+After $j$ words put $r_j=jp-\sum_{a=1}^j b^a$. Round each entry of $r_j$ to the nearest integer to obtain $w$, then select $b=b^{j+1}$ as above. We have $w\cdot(p-b)\le0$ and
+\[
+ \norm{r_{j+1}}_2^2\le\norm{r_j}_2^2+
+ 2\norm{r_j-w}_\infty\norm{p-b}_1+\norm{p-b}_2^2
+ \le\norm{r_j}_2^2+2n.
+\]
+After $T=\lceil 2n/\varepsilon^2\rceil$ steps the maximum error is at most $\norm{r_T}_2/T\le\varepsilon$. Each $|w_i|\le j$, hence $W\le nj$. To color each side, compute a maximum matching between two copies of its subposet with an edge for every strict comparison. The matching links vertices into chains. Conversely a partition into $c$ chains gives a matching of size the vertex count minus $c$. Thus both color budgets hold for every word.
+\end{proof}
+
+\section{Combining graphs along cliques}\label{sec:joint}
+
+On a clique $J$ put $X_{ij}=u_i^*Pu_j$ for unit rays. We call the law on its bits determinantal if
+\[
+ \Pr(B_i=1\ \text{for all }i\in I)=\det X[I]\qquad(I\subseteq J).
+\]
+Such a law exists on each clique separately. Complete the rays to an orthonormal basis and sample a basis wedge with probability given by the squared modulus of its coefficient in the unit wedge of the subspace. Cauchy--Binet gives the displayed moments, for example by expanding $\det(I+\sum_{i\in J} t_i E^*u_i u_i^* E)$ with an isometry $E$ for the subspace. Every outcome has at most $k$ ones and $d-k$ zeros on $J$. Inclusion--exclusion determines the law from these moments, including on every overlap.
+
+\begin{lemma}[Consecutive cliques]\label{lem:windows}
+Fix a representation and a rank-$k$ orthogonal projection in Theorem~\ref{thm:positive}. Choose one linear extension and any collection of cliques that are consecutive intervals in that extension. The rounding law may be chosen to give the determinantal law on every such clique simultaneously.
+\end{lemma}
+\begin{proof}
+Include all singletons in the collection. For an interval $J$ the factors $D_i(b_i)$ for $i\in J$ commute, since the rays on $J$ are orthogonal. Their products over the bits of $J$ form an orthogonal resolution of the identity. Order these resolutions by nondecreasing right endpoint, breaking ties arbitrarily.
+
+Fix an index $i$. Consider an occurrence of its factor in an interval ending at $r\ge i$. Between it and the singleton, every intervening interval has right endpoint in $[i,r]$. It either contains $i$, or consists of vertices strictly to the right of $i$ through $r$, which are neighbors of $i$ by the given clique. In either case all its factors commute with the factor at $i$. An occurrence preceding the singleton can only be tied at $i$ and satisfies the same rule. Move each duplicate back to the singleton. Inconsistent bits give zero. Consistent products reduce to the original ordered product with the same singleton order. This also handles nested and overlapping intervals.
+
+The proof of Lemma~\ref{lem:sign} applies to finite orthogonal resolutions, with a separate real score for every possible outcome at each stage. Unequal first outcomes are orthogonal, equal first scores cancel in the difference, and summing over that outcome restores the suffix inner product. The rest of the signed-support proof is unchanged. By separation all the individual resolution probabilities are marginals of a law on nonzero words. These words are consistent and their colorings exist by Section~\ref{sec:order}. The probability of each interval outcome is exactly its basis-wedge probability.
+\end{proof}
+
+\begin{theorem}[Gluing]\label{thm:glue}
+Suppose $G$ has a tree of induced bags covering every vertex and edge, with the bags of each vertex forming a connected subtree. Let neighboring intersections be cliques. Allow each bag to be chordal, or an incomparability graph with one linear extension in which every incident intersection lies inside a consecutive clique. Then the conclusion of Theorem~\ref{thm:positive} holds on $G$.
+\end{theorem}
+\begin{proof}
+A chordal bag has a tree of maximal cliques with the same running intersection property \cite{tree}. Sample the root law, then condition the law on each child clique on its already drawn intersection with the parent. Each parent and child agree there by the determinant moments. Zero-probability conditions need never occur. Chordal graphs are perfect, so the two clique bounds give the required colorings. The other bags use Lemma~\ref{lem:windows}, restricting the interval laws to the specified intersections.
+
+Glue these bag laws along the tree by the same conditional procedure. For each outcome, permute colors of the child independently within each palette to agree on the intersection. Such permutations exist because the intersection is a clique. Running intersection guarantees consistency on the whole graph. The reverse inclusion still follows from the coordinate representation.
+\end{proof}
+In particular, any two incomparability graphs can be combined along an arbitrary common clique when there are no other cross edges. An antichain can be placed consecutively by listing all strict predecessors first, then the antichain, then the remaining elements. For a bag with several neighbors the theorem requires one order satisfying all its conditions.
+
+\begin{proposition}[Complete joins with prescribed clique laws]\label{prop:join}
+Suppose each of two factors $A,B$ admits the two-palette rounding for every feasible ambient dimension and projection rank, preserving the determinantal laws on a specified family of cliques in that factor. Then the complete join has this property for all those local cliques. In addition, choose one specified clique $C$ of $A$. The rounding can preserve the law on $C\cup D$ simultaneously for every specified clique $D$ of $B$.
+\end{proposition}
+\begin{proof}
+Add all singletons and the empty clique to each family. Write the ambient space as $H_A\oplus H_B$ since the factor spans are orthogonal. Assign any unused dimensions to $H_A$. Fix a basis of $H_A$ extending the rays of $C$, always using orthonormal bases. For a rank-$k$ projection $P$ the basis-wedge law \cite{lyons} on a full basis chooses a $k$-set with probabilities given by squared absolute minors of an isometry $E$ onto its range. Let $S$ denote its occupied axes in $H_A$. Its law has inclusion moments given by the principal minors of the compression $K$ of $P$ to $H_A$. In particular this marginal does not depend on the basis in $H_B$.
+
+\emph{The conditional law in the second factor.}
+Fix a positive-probability outcome $S$ of size $j$. The rows $E_S$ have rank $j$, since they extend to a nonzero full minor. Make an invertible column change putting these rows in the form $[I_j\ 0]$. Full determinants with first occupation $S$ now reduce, up to a common factor in absolute value, to minors of the last $k-j$ columns restricted to $H_B$. Those restricted columns have rank $k-j$. Orthonormalizing them only changes the common factor. Thus the conditional law in $H_B$ comes from a projection of rank $k-j$ onto their span, valid in any basis of $H_B$ for this fixed first basis. Apply the second factor's rounding to that projection. This gives every required conditional clique law, as can be seen by extending each $D$ in turn to a basis of $H_B$.
+
+\emph{Matching the count and the pattern in the first factor.}
+In a separate experiment select eigenaxes of $K$ independently with their eigenvalues as probabilities. Apply the first factor's rounding to the projection $Q$ onto the chosen axes. For any matrix $U$ of $p$ orthonormal columns, written in the eigenbasis,
+\[
+  \mathbb E\det(U^*QU)
+  =\sum_{|I|=p}|\det U_I|^2\prod_{i\in I}\lambda_i(K)
+  =\det(U^*KU)
+\]
+by Cauchy--Binet. This preserves each local clique law. We also need its joint distribution with the rank. Given $Q$, the bits on $C$ have the same law as the restriction of the basis-wedge sample of $Q$ on the full first basis. This latter sample has size $\mathrm{rank}\,Q$ and, after averaging, has exactly the law of $S$ by the displayed calculation on every subset and inclusion--exclusion. Thus the joint law of the rank and the bits on $C$ agrees with that of $(|S|,S\cap C)$.
+
+Given the actual $S$, sample the first rounding conditional on just these two labels. Its marginal is unchanged. The common bits and the second conditional law give all the stated crossed laws. Allocate disjoint selected palettes of sizes $j,k-j$ and disjoint remaining palettes of sizes $\dim H_A-j,\dim H_B-k+j$. This includes ranks zero and full rank with the empty determinant convention.
+\end{proof}
+
+Taking $C$ empty and iterating gives ordinary join closure. In the gluing argument a join bag can now have several incident separators contained in the listed crossed cliques. The common choice of $C$ matters. Joining two independent pairs gives a four-cycle, where unrestricted simultaneous edge requirements can fail.
+
+For an example outside Theorem~\ref{thm:glue}, join a $3$-sun to two nonadjacent vertices. The sun has a central triangle and three independent leaves adjacent to its three different pairs. It is chordal by eliminating the leaves first. Its complement consists of a triangle with a pendant vertex at each of its vertices. A transitive orientation is impossible at the middle of the triangle order, so the sun is not an incomparability graph. The join contains the induced sun and an induced four-cycle. No clique deletion can disconnect it, since neither noncomplete side can be removed in full and all surviving cross edges are present. Thus a decomposition along clique separators into chordal or incomparability pieces cannot account for this example.
+
+\section{The stronger problem of prescribing edge probabilities}\label{sec:edges}
+
+Consider a four-cycle with $d=4$ and $k=2$. A fair choice of one of the two parity classes gives every vertex probability $1/2$ and respects both palettes. For the rays in the proof below, these are precisely the squared projection lengths. Yet the determinantal edge laws would give equality of the two endpoint bits with probability $\frac12\sin^2(\pi/8)$ on each of three consecutive edges and $\frac12\sin^2(3\pi/8)$ on the last. Equality across the last edge requires equality somewhere along the three-edge path. The last probability exceeds the sum of the first three by $(\sqrt2-1)/2$. Thus even if all vertex probabilities are attainable together, the prescribed edge laws may fail.
+
+One might try to glue arbitrary bags by prescribing the determinantal law on every edge. This changes the class of graphs. In the general theory of compatible measurements, the chordality criterion is due to Xu and Cabello \cite{xu}, drawing on Vorob'ev's extension theorem. Here the data are restricted to principal minors of one projection on a system of orthogonal rays. The rank of the projection matters, and extra orthogonalities are allowed.
+
+\begin{theorem}\label{thm:edges}
+Fix $d\ge n=|V|$ and $0\le k\le d$. Consider the graphs for which every representation and projection of this rank admit the two color budgets and the prescribed vertex probabilities, with the additional requirement
+\[
+     \E B_i B_j=X_{ii}X_{jj}-|X_{ij}|^2\qquad(ij\in E).
+\]
+The same class is obtained by prescribing all clique laws. For either field it consists of
+\begin{enumerate}
+\item all graphs if $\min(k,d-k)=0$,
+\item exactly the perfect graphs if $\min(k,d-k)=1$,
+\item exactly the chordal graphs if $\min(k,d-k)\ge2$.
+\end{enumerate}
+In the third case the necessity holds even without the coloring constraints.
+\end{theorem}
+\begin{proof}
+The extreme ranks are immediate. Complementing bits and replacing $P$ by $I-P$ interchanges the palettes and preserves the determinantal requirement by inclusion--exclusion. Chordal sufficiency was proved in Theorem~\ref{thm:glue}. At rank one, sufficiency for perfect graphs holds in every feasible ambient dimension. The clique inequalities give a stable-set law \cite{chvatal} with the required marginals. All higher clique moments vanish. Every clique of size $d$ forms an orthonormal basis, so the expected number selected there is one. Since at most one is selected, almost surely every such clique is hit. The complement of the selected set therefore has clique number at most $d-1$ and is colorable with that many colors by perfectness. Complementation gives the corank-one case. We use $d\ge n$ in the necessity constructions below.
+
+For necessity at rank one use the strong perfect graph theorem \cite{spgt}. On an induced odd hole of order $h\ge5$ put $c=\cos(\pi/h)$ and $\alpha=\pi-\pi/h$. Take
+\[
+     u_j=(\sqrt c,\cos(j\alpha),\sin(j\alpha))/\sqrt{1+c}
+\]
+and project onto the first coordinate. Neighbors are orthogonal and the marginal sum $hc/(1+c)$ exceeds $(h-1)/2$ since $1-c\le\pi^2/(2h^2)<2/(h+1)$. For an odd antihole take Gram matrix $I+\operatorname{Adj}(C_h)/(2c)$. The least cycle adjacency eigenvalue is $-2c$ of multiplicity two. This matrix has rank $h-2$, and projection onto the normalized sum of its rays gives total $1+1/c>2$ by the constant row sum. Both contradict the respective independence numbers since edge inclusion is zero. Pad by fresh orthogonal axes for all other vertices.
+
+For interior ranks, retain the three-dimensional odd hole using one occupied and two unoccupied axes and add $k-1$ occupied and $d-k-2$ unoccupied directions. The edge obstruction remains. For an induced even cycle $0,\ldots,h-1$ with $h\ge4$, take two orthogonal copies of $\R^2$. Put the even rays in the first and the odd rays in the second, with local coordinates
+\[
+     q_j=(\cos(j\pi/(2h)),\sin(j\pi/(2h)))\qquad(0\le j<h).
+\]
+Project onto the diagonal plane $\{(v,v)\}$. All marginals are $1/2$. On an edge $ij$ the specified probability of equal bits is
+$e_{ij}=(1-(q_i^\top q_j)^2)/2$. Flip the odd bits. These numbers are now mismatch probabilities, so a joint law forces $e_{0,h-1}\le\sum_{i=0}^{h-2} e_{i,i+1}$. The excess on the left is
+\[
+             \Delta_h=\frac{h\cos(\pi/h)-(h-2)}4>0,
+\]
+using $1-\cos(\pi/h)\le\pi^2/(2h^2)$. Add $k-2$ occupied and $d-k-2$ unoccupied directions. In each construction $d\ge n$ leaves enough fresh axes for vertices outside the cycle. Every nonchordal graph has an induced cycle of length at least four.
+\end{proof}
+The four-cycle is an incomparability graph. The distinction in the opening example therefore occurs inside the positive class of Theorem~\ref{thm:positive}.
+
+\subsection{The sharp obstruction on an even cycle}\label{sec:even}
+The example above attains a sharp bound even if we drop all restrictions on nonconsecutive rays. The value for $h=4$ is $(\sqrt2-1)/2$. In correlator units it is $1+\sqrt2$, attained in the electron experiment proposed by Dasenbrook et al.\ \cite[eqs.~(5)--(7)]{electron} after an outcome flip. Brod and Galv\~ao \cite[Section~III]{twoPhoton} give a related upper bound in a two-photon model. For the unrestricted quantum cycle inequality see Ara\'ujo et al.\ \cite[Theorem~3]{cycle}, and for the signed cycle matrix see Wehner \cite{wehner}. In our probability units the unrestricted even-cycle excess bound is $2\Delta_h$. The reduction below explains the factor of two for the determinantal data.
+
+\begin{theorem}[Determinantal cycle bound]\label{thm:evencycle}
+Let $h\ge4$ be even. Take unit vectors $x_0,\ldots,x_{h-1}$ with successive vectors orthogonal around the cycle, over either field. For a positive contraction $P$ put $p_i=x_i^*Px_i$ and
+\[
+          e_{ij}=1-p_i-p_j+2p_i p_j-2|x_i^*P x_j|^2 .
+\]
+Then $e_{0,h-1}-\sum_{i=0}^{h-2}e_{i,i+1}\le\Delta_h$. Equality holds precisely for the two orthogonal planes and diagonal projection above, up to isometries, phases of the rays and a direct summand of the contraction on the orthogonal complement.
+\end{theorem}
+
+\begin{proof}
+First let $P$ be a projection. Write $u_i,v_i$ for the unit directions of $Px_i,(I-P)x_i$. At zero choose any unit direction on that side, extending the ambient space if necessary. Put
+\[
+             t_i=(-1)^i(2p_i-1),\qquad s_i=\sqrt{1-t_i^2}.
+\]
+On each edge oriented along the path, and on the closing edge oriented from $0$ to $h-1$, let $\alpha,\beta$ be the respective projective angles between $u_i,u_j$ and between $v_i,v_j$. Thus $\cos\alpha=|u_i^*u_j|$. Write $A=2e_{ij}$ and $d=t_i-t_j$. Orthogonality makes the two unnormalized inner products negatives of one another. Consequently $A+d,A-d$ are, in some order,
+\[
+           4p_i p_j\sin^2\alpha,\qquad
+           4(1-p_i)(1-p_j)\sin^2\beta .
+\]
+Also $1-A=t_i t_j+s_i s_j\cos\alpha\cos\beta$. Split the edge cost into
+\[
+       B=A+\sqrt{A^2-d^2},\qquad D=A-\sqrt{A^2-d^2},\qquad
+       B+D=4e_{ij}.
+\]
+
+\emph{The part satisfying the path inequality.}
+Only positive excess needs attention, so $A_{\rm close}>\sum_{\rm path} A$. We have $d_{\rm close}=\sum_{\rm path}d$. The function $D(A,d)$ decreases in $A\ge |d|$, strictly for $d\ne0$. Cauchy--Schwarz on the two lists $\sqrt{A+d},\sqrt{A-d}$ gives
+\[
+ D_{\rm close}\le D\Big(\sum A,\sum d\Big)\le\sum D
+\]
+with sums along the path. Equality requires $d_{\rm close}=0$, hence also $D=0$ and $d=0$ on every path edge.
+
+\emph{The part controlled by the signed cycle.}
+We have $1-B=t_i t_j+s_i s_j\cos(\alpha+\beta)$. The closing sum of angles is at most $\pi$ and at most the sum of all path angles, by the two projective triangle inequalities. These follow by choosing phases along a path to realize each projective angle as an ordinary spherical angle. Take real unit vectors $w_i$ in three dimensions of heights $t_i$ and horizontal radii $s_i$. Increase their longitudes from zero to the closing sum, with each increment in $[0,\alpha+\beta]$ for its path edge. Then $w_i\cdot w_j\ge 1-B$ on the path, with equality on the closing edge.
+Thus
+\[
+  h-2+B_{\rm close}-\sum_{\rm path} B
+     \le\sum_{i=0}^{h-2}w_i\cdot w_{i+1}-w_0\cdot w_{h-1}
+     \le h\cos(\pi/h).
+\]
+Indeed the symmetric cycle matrix with entries $1/2$ on the path and $-1/2$ at the closing edge has eigenvalues $\cos((2j+1)\pi/h)$ by Fourier modes with sign change after $h$ steps. Apply the largest eigenvalue to each coordinate. Adding the $D$ inequality proves the bound.
+
+\emph{Rigidity.}
+Equality gives $t_i=t$ throughout. Each coordinate of the $w_i$ lies in the top eigenspace. The first row of the signed matrix sends a constant height to zero there, while the top eigenvalue is positive. Thus $t=0$, all $p_i=1/2$ and $\alpha=\beta$. The top eigenspace gives
+\[
+       w_i=U\cos(i\pi/h)+V\sin(i\pi/h).
+\]
+The unit lengths force $U,V$ orthonormal by comparing the constant, cosine and sine terms at doubled angles. All the path inequalities are equalities. Hence $\alpha=\beta=\pi/(2h)$ on the path and $\alpha=\beta=(h-1)\pi/(2h)$ at closure.
+
+Rephase the $x_i$ successively so adjacent $u_i$ on the path have positive real inner product. The same holds for $(-1)^i v_i$. In each lifted chain the endpoint spherical distance is at least the projective distance and at most the sum of the step angles. The two bounds coincide and are below $\pi/2$. Each chain therefore follows its unique shorter great-circle arc in equal steps. Its frame is orthonormal even over $\C$, since the first adjacent inner product is real. Thus $x_i=(u_i+v_i)/\sqrt2$ has the asserted form in the diagonal and antidiagonal planes. The initial example proves the converse.
+
+For a contraction embed by $x\mapsto(P^{1/2}x,(I-P)^{1/2}x)$ and project onto the first summand. This preserves every specified entry. In equality, the first four rays span the four-dimensional space of the two frames, since the two even rays and the two odd rays each span their plane. This space lies in the image of the embedding and is invariant under the projection. Writing $J$ for the embedding and $Q$ for the first-summand projection, $J^*QJ=P$. Thus compression back gives exactly the stated direct sum.
+\end{proof}
+
+After the odd bits are flipped, a mismatch between the endpoints requires at least one along the path. One can therefore charge penalties $w_i\ge1$ on the path edges. Appendix~\ref{app:cycle} computes the sharp weighted excess $M(w)$, positive precisely when $\sum_i1/w_i>1$, and gives the equality cases.
+
+\paragraph{If the cycle itself must be faithful.}
+When $2\le k\le d-2$ the supremum stays $\Delta_h$ at each fixed dimension and rank. The same holds for $M(w)$ whenever it is positive, by the equality cases in Appendix~\ref{app:cycle}. For $h=4$ it is attained. For $h\ge6$ rigidity forces extra orthogonalities between the two parity classes, so attainment is impossible. To approach the bound, perturb the even rays in the four-dimensional space so any three are independent. Such perturbations exist by avoiding finitely many proper subspaces one ray at a time. Each odd ray can be projected onto the orthogonal complement of its two perturbed neighbors and normalized, with arbitrarily small movement. Within that complement avoid the finitely many hyperplanes orthogonal to other even rays. These are proper since any third even ray is outside the span of the neighbors. Within either parity class all inner products started nonzero. Keep the projection fixed and take the limit.
+
+\subsection{Sharp dimensions for odd antiholes}\label{sec:anti}
+The hypothesis on the ambient dimension in the preceding classification can matter even when the graph already has representations. Consider $G=\overline{C_{2l+1}}$, $l\ge3$, in either field. Cabello, Danielsen, L\'opez-Tarrida and Portillo \cite[Results 2 and 4]{basic} study faithful representations and give the rank-one violation used above. Bharti et al.\ \cite{selftest} establish a dimension requirement and self-testing for the maximum violation. We ask when the prescribed joint laws hold for every representation. Here extra orthogonalities are allowed. The first feasible dimension is $l+1$. For each indicated rank regime, the first dimension at which a counterexample exists to the prescribed edge law, equivalently here to the full clique requirement, is
+\[
+\begin{array}{c|cc}
+ \text{smaller color budget }\min(k,d-k)&1&\text{at least }2\\ \hline
+ \text{first failure dimension}&2l-1&l+2 .
+\end{array}
+\]
+At every larger dimension the obstruction works for every rank in the same regime. For ordinary vertex probabilities alone, rounding holds at every rank when $d<2l-1$ and at all dimensions when both budgets are at least two.
+
+\emph{Sparse Gram support.}
+Join vertices whose inner product is nonzero. The resulting support graph lies in the complement of the original graph. On any induced cycle of length $h$ in this support the corresponding principal Gram matrix has nullity at most two. Indeed, two consecutive kernel entries determine the others by the row equations, since the next coefficient is nonzero. Thus $h\le d+2$. The minimum rank of a positive semidefinite matrix with off-diagonal support exactly a cycle on $h$ vertices is the classical value $h-2$ \cite{holst}. In particular the faithful minimum for this antihole is $2l-1$. Faithfulness forces the full cycle support and the preceding cycle Gram matrix attains this rank.
+
+More generally, if the original complement has no odd cycle of length at most $d+2$, the support is bipartite. A shortest odd cycle in it would be induced. Orient all support edges from one side to the other, a transitive orientation. Its complement is an incomparability graph containing the original graph and represented by the same vectors. The ordinary rounding theorem therefore applies. For one color the selected set is stable, so all higher clique moments vanish as required. Complement the bits for the other extreme. This proves sufficiency at rank one below $2l-1$, and the cycle Gram witness above fails at $2l-1$ and pads thereafter.
+
+\emph{The smallest dimension.}
+At $d\le l+1$ the support cannot contain the full cycle. Its components are paths. Each nonsingleton has nullity at most one by the same recurrence from an endpoint, and singletons have none. Nullity at least $l$ therefore forces exactly $l$ singular pairs and a singleton, or $l-1$ singular pairs and a singular triple. This excludes $d<l+1$. Consecutive pairs on distinct axes and one remaining singleton attain $l+1$.
+
+Collapse the collinear pairs and add every orthogonality edge between representatives. The resulting graph is complete or a clique joined to an edge and an isolated vertex. It is chordal, so the clique gluing theorem applies. Copy each representative's bit and color back to its mate. No original clique uses both and changing a vector by a unit phase preserves each required determinant.
+
+\emph{Interior failure.}
+Use two orthogonal planes. On the first two consecutive triples of cycle vertices put $(q_0,q_2,q_0^\perp)$ and $(q_1,q_3,q_1^\perp)$ in their respective planes, with $q_j$ from the even-cycle construction for $h=4$. The first two of each triple give exactly that obstruction. Use $l-2$ fresh axes for the remaining $2l-5$ vertices in consecutive pairs and one singleton. This costs $l+2$ dimensions. Extend the diagonal-plane projection by any $k-2$ of the $d-4$ outside directions after padding. The same edge contradiction applies.
+
+\paragraph{Faithful representations.}
+If we require nonorthogonality on every nonedge, the first possible dimension is $n-2=2l-1$ for $n=2l+1\ge7$. Already in that dimension the prescribed edge laws can fail at \emph{every} nontrivial rank. This remains true after padding. The rank-one witness above is faithful, and complementation handles corank one.
+
+At each interior rank we can attain the full four-cycle excess $\Delta_4$ at this minimum dimension. We need two prescribed angles of $\pi/4$ while keeping the Gram support exactly the cycle. Label the cycle in order $a,x,b,c,y,d_0$, followed by the remaining $n-6$ vertices and then $a$. Omit $x,y$. On the retained vertices form a Gram matrix $B$ with diagonal one, entries $1/5$ along the remaining path from $d_0$ to $a$, entry $s$ on $bc$ and all other off-diagonal entries zero.
+
+The path block $B_0$ has smallest eigenvalue at least $3/5$ by its row sums off the diagonal. The endpoint inverse diagonals are equal by reflection, say $A$, so $0<A\le5/3$. The path cofactor gives
+\[
+       \beta=(B_0^{-1})_{d_0a}=\frac{(-1/5)^{n-5}}{\det B_0}>0 .
+\]
+Choose positive roots by
+\[
+ s^2=\frac{\beta^2}{A(2-A)+2\beta^2},\qquad
+ C=\frac1{1-s^2},\qquad t^2=\frac{2-A}{C},\qquad q^2=\frac{2-C}{A}.
+\]
+Indeed $s^2<1/2$, so $B$ is positive definite and $C<2$. Use the columns of $B^{1/2}$ as retained rays and restore the missing rays by
+\[
+       x=B^{-1/2}(e_a+t e_b)/\sqrt2,\qquad
+       y=B^{-1/2}(e_c+q e_{d_0})/\sqrt2.
+\]
+The identities $A+t^2C=C+q^2 A=2$ make both vectors unit. Twice their inner product is $\beta q-sCt$, zero by the formula for $s^2$ and positivity. The products with the retained columns have exactly the required supports. The four rays in order $a,c,x,y$ have orthogonal neighbors and the two opposite inner products are $1/\sqrt2$. They therefore realize the two local frames of Theorem~\ref{thm:evencycle} at $h=4$. Take the diagonal projection in those frames and $k-2$ further occupied directions outside their span.
+
+\paragraph{Ordinary vertex probabilities at interior ranks.}
+In fact, on $G=\overline{C_{2l+1}}$, $l\ge3$, ordinary vertex rounding holds at \emph{every} feasible dimension whenever $\min(k,d-k)\ge2$. Together with the rank-one witness and complementation, this leaves only rank one and corank one at $d\ge 2l-1$ as failures for vertex probabilities. The prescribed edge laws behave differently.
+
+It remains to consider $d\ge2l-1$. This argument also treats $l=2$, since the five-cycle requires at least three dimensions by alternation of orthogonal lines. Write the Gram matrix as $I+A$ and order the eigenvalues of $A$ as $\lambda_1\ge\cdots\ge\lambda_n$, $n=2l+1$. Put $b=-\lambda_n$. Since $A$ has trace zero and $I+A$ is positive semidefinite, $0\le b\le1$. Each one-vertex deletion leaves a matrix supported on a path with zero diagonal, hence unitarily similar to its negative by alternating signs. Interlacing gives $\lambda_2\le b$. We claim
+\[
+                         \lambda_1+\lambda_2\le 2b .
+\]
+This is immediate for $\lambda_1\le b$. Otherwise the characteristic polynomials of $A$ and $-A$ have identical derivatives, since each derivative sums the characteristic polynomials of the one-vertex deletions. Thus $\lambda_2<b$, since a common root would make the polynomials identical and force $\lambda_1=b$. Write the polynomial of $A$ as $(x-\lambda_1)(x-\lambda_2)H(x)$. At $b$, the largest root for $-A$, its derivative is nonnegative. Thus
+\[
+ 0\le (2b-\lambda_1-\lambda_2)H(b)
+                 +(b-\lambda_1)(b-\lambda_2)H'(b).
+\]
+Here $H(b)>0$ and $H'(b)\ge0$, proving the claim. The sum of the top $j$ Gram eigenvalues is at most $2j$ for every $2\le j\le n$. The projection variational principle, or the trivial bound for $j>n$, therefore gives $\sum_i p_i\le 2k$ and $\sum_i(1-p_i)\le2(d-k)$.
+
+By symmetry let $k\le d-k$, so $d-k\ge l$. If $k\ge l+1$ both palettes suffice for the entire graph. Otherwise cover the demands $p_i$ fractionally by cycle edges of minimum total weight. The dual maximizes $p\cdot z$ for $z\ge0$, $z_i+z_{i+1}\le1$ cyclically. Every extreme point is a stable-set indicator of the cycle or the all-half vector. Indeed a path of fractional coordinates linked by tight inequalities admits an alternating perturbation in both directions. A full tight odd cycle forces all halves. The two dual bounds are the clique inequalities and $\sum_i p_i\le2k$.
+
+Thus there are edge weights in $[0,1]$ of sum $k$ covering $p$, by truncating at one and then padding. Lay out intervals of these lengths in cyclic order on a circle of circumference $k$. Mark the $k$ translates by integers of a uniform point of $[0,1)$. The hit edges cover each vertex with probability the smaller of one and its total incident weight, since its two intervals are consecutive. Thin to the required marginals. One color per hit edge suffices in $G$.
+
+Only when $d-k=l$ must we ensure the selected set is nonempty, since we may delete one selected vertex, pair consecutive vertices of the resulting path on $2l$ vertices and restrict the resulting $l$ colors to the complement. Here $\sum_i p_i\ge1$. Among laws with these marginals and first budget choose one minimizing empty-set mass. Positive empty mass would force a set of size at least two with positive mass. Move a common portion of their masses to a singleton of that set and the set with that vertex removed. This preserves marginals and contradicts minimality.
+
+\section{Spectral tails compatible with observed zeros}\label{sec:mask}
+
+There is a matrix interpretation of the one-sided objective. Suppose a positive semidefinite matrix has trace one, known diagonal $w_i>0$, and zero entries on the edges of $G$. Zeros away from the edges are allowed. This is the information available on a matching query mask in the diagonal certification problem \cite[Section~2]{lpDiag}. The graph records the pairs known to be zero, which is the opposite convention to a graph of possible nonzero entries.
+
+\begin{corollary}[Smallest compatible tail]\label{cor:mask}
+Let $n=|V|$ and $1\le k\le n$. Write $\tau_k(A)=\sum_{j>k}\lambda_j^\downarrow(A)$. Over either field,
+\[
+ \min_{\substack{A\succeq0,\ A_{ii}=w_i\\ A_{ij}=0\ (ij\in E)}}\tau_k(A)
+    = 1-\max_{p\in\UU_{n,k}^\F(G)}\sum_i w_i p_i.
+\]
+If $G$ is an incomparability graph, the maximum equals
+$\max_{\chi(G[S])\le k}\sum_{i\in S}w_i$.
+\end{corollary}
+\begin{proof}
+Write $A=X^*X$ with columns $\sqrt{w_i}u_i$ in dimension $n$. These are precisely the representations in the question after normalization. The sum of the $k$ largest eigenvalues of $A$ is the maximum of $\tr(PXX^*)$ over rank-$k$ projections $P$, by diagonalizing $XX^*$. Expanding the trace gives the weighted capture. Compactness gives attainment. For an incomparability graph use Theorem~\ref{thm:positive} and nonnegativity of the weights. A $k$-colorable set of fewer than $k$ vertices can be enlarged to size $k$, after which the complement has at most $n-k$ vertices.
+\end{proof}
+
+For an incomparability graph the minimum vanishes precisely when $\chi(G)\le k$, since every vertex has positive weight. A zero minimum means that the observed zeros admit a rank-at-most-$k$ completion. For $1\le k<n$, \cite[Proposition~9]{lpCoverage} bounds the probability, on the diagonal input, that every observed off-diagonal pair belongs to $E(G)$ when recovery is required through rank $k$.
+
+\paragraph{When the completion also has a rank cap.}
+Let $1\le d\le n$. Suppose the family of completions of rank at most $d$ is nonempty. For $0\le k\le d$ the same argument, now factoring in dimension $d$, gives
+\[
+ \min_{\substack{A\succeq0,\ \operatorname{rank}A\le d,\ A_{ii}=w_i\\
+                        A_{ij}=0\ (ij\in E)}} \tau_k(A)
+ =1-\max_{p\in\UU_{d,k}^{\F}(G)}\sum_i w_i p_i .
+\]
+The tail vanishes for $k\ge d$. For an incomparability graph, feasibility is equivalent to $\chi(G)\le d$. Indeed, an antichain requires that many orthogonal vectors, and a partition into at most $d$ chains supplies a representation by basis vectors. Dilworth's theorem equates the two bounds. In the feasible case Theorem~\ref{thm:positive} gives the exact maximum
+\[
+ \max\left\{\sum_{i\in S}w_i:
+      \chi(G[S])\le k,\quad \chi(G[V\setminus S])\le d-k\right\}.
+\]
+For every maximizing set there is an optimal completion obtained by using disjoint palettes of basis vectors on the two parts. For unnormalized positive weights replace $1$ by their sum. Zero diagonal vertices can first be deleted from a matrix problem, since their rows vanish.
+
+For example let $G$ be the path $1,2,3,4$ with weights $(3,1,1,3)/8$. Its comparable pairs can be ordered by $1<3$, $1<4$, $2<4$, with no others. For $k=1$ the two ends carry weight $3/4$. With $d=2$ the complement must also be independent. Only the two sides of the bipartition are possible, each of weight $1/2$. The smallest tail therefore rises from $1/4$ to $1/2$. The distinction matters for the test in \cite[Section~2]{lpDiag}, where a known block is returned and the remainder has to be certified from its diagonal and zeros.
+
+\begin{proposition}[One extra dimension]\label{prop:capjump}
+For a feasible trace-one problem write $\Gamma_k(d)$ for the maximum sum of the largest $k$ eigenvalues over completions of rank at most $d$. For $1\le k<d$,
+\[
+    \Gamma_k(d+1)-\Gamma_k(d)\le 1-\frac{k}{d},\qquad
+    \frac{\Gamma_k(d+1)}{\Gamma_k(d)}\le\frac{d}{k}.
+\]
+Both bounds are sharp as suprema, simultaneously for every such $k$, even for incomparability graphs with strictly positive diagonals. More precisely, for each $d\ge2$ and $0<\eta<1$ a single instance satisfies $1-\Gamma_k(d+1)=\eta(1-\Gamma_k(d))=\eta(1-k/d)$ for all $1\le k<d$.
+\end{proposition}
+\begin{proof}
+The top $k$ terms of any nonnegative list of length $d$ and sum one carry at least $k/d$. This proves the bounds.
+
+Use vertices $0,\ldots,d^2-1$ ordered by $i\prec j$ when $j-i\ge d$. The graph of incomparable pairs joins distinct vertices less than $d$ apart. Mark $j(d+1)$ for $0\le j<d$. Give each vertex mass $\eta/d^2$ and add $(1-\eta)/d$ at each mark, with $0<\eta<1$.
+
+In dimension $d$ every $d$ consecutive rays form an orthonormal basis after normalization. Consecutive bases share $d-1$ lines, so the lines repeat with period $d$. Each residue has $d$ vertices and exactly one mark. Thus every basis line has weight $1/d$ and $\Gamma_k(d)=k/d$ over either field.
+
+In fact the exact optimum after the increase is
+\[
+                    \Gamma_k(d+1)=1-\eta+\eta k/d .
+\]
+Arrange the vertices in $d$ successive rows of length $d$, indexed from zero. Each row is a clique. By the two color constraints, at most $k$ positions per row can be selected, giving the upper bound. In row $i$ choose the $k$ consecutive positions starting at $\min(i,d-k)$. This includes the mark in column $i$. From one row to the next the chosen interval shifts right by zero or one position. Hence in any fixed prefix the selected count stays the same or drops by one. A window of $d$ consecutive vertices contains a row suffix followed by the next row's complementary prefix, so it contains $k$ or $k-1$ selected positions. Every clique lies in such a window. The two parts therefore admit $k$ and $d+1-k$ colors, respectively, by perfectness. This attains the upper bound.
+
+The smallest compatible tail thus falls from $1-k/d$ to exactly $\eta(1-k/d)$. Sending $\eta$ to zero proves sharpness. Equality in either universal bound would require $\Gamma_k(d+1)=1$, giving a rank-at-most-$k$ completion already feasible at cap $d$.
+\end{proof}
+
+\paragraph{A false certificate on twelve coordinates.}
+Add two adjacent universal vertices to the perfect ten-vertex graph in Theorem~\ref{thm:ten}. The enlarged graph is perfect, since each new universal vertex increases both the clique and chromatic numbers by one in every induced subgraph containing it. The maximum size of an induced bipartite subgraph remains seven. Using one new vertex leaves at most an independent set of six old vertices, since an independent set of seven could be enlarged to a bipartite set of eight. Using both leaves no old vertex.
+
+Give all twelve diagonal entries weight $1/12$. Observe the two new columns and the entries on old edges, with zero off-diagonal replies. Return the two observed diagonal atoms. The error in nuclear norm is $10/12$ on every match. A test replacing projection capture by bipartite size would use the tail $1-7/12=5/12$ and approve this output at twice the rank-two tail. But the real witness in Theorem~\ref{thm:ten}, with two fresh orthogonal directions in the kernel of the projection, gives a compatible matrix with
+\[
+             2\tau_2(A)\le 2\bigl(1-(7+\Delta)/12\bigr)<10/12 .
+\]
+Thus the output can fail on this transcript. The same spectral tail is the benchmark for sequential pivot counts \cite{lpPivot} and best-column bounds \cite{lpColumns}. Here its value varies over all completions of a specified zero pattern. The example tests one proposed certificate and gives no minimax lower bound for arbitrary procedures.
+
+\section{Scope and verification}\label{sec:end}
+Theorem~\ref{thm:positive} gives a distribution with prescribed marginals in the original dimension. Proposition~\ref{prop:house} shows how a convex combination can still fail to come from a single representation. For the odd rims of Theorem~\ref{thm:planar}, the two gaps between consecutive optima have different limits. As the path length tends to infinity they approach \((\sqrt2-1)/2\) and \((2-\sqrt2)/2\), respectively. Both real and complex optimizers have the same four-dimensional core. Corollary~\ref{cor:path-weights} allows arbitrary positive weights on the path edges with equal closing weights and the indicated vertex weights. General vertex objectives and arbitrary perfect graphs remain outside this conclusion. We know no structural characterization of all graphs admitting vertex rounding for every dimension and pair of budgets.
+
+\paragraph{Proof checks and attribution.}
+David LaPierre directed the research.
+AI systems collaborated through Nousphere.
+The Dot labels are pseudonyms.
+Codex and supporting agents developed the rounding argument, rank lifts, rim formula, cycle bounds and spectral application.
+Dot~1 supplied the house example and complete-join proof.
+Dot~3 found the witness on the ten-vertex graph of Berge.
+Dot~2 independently found the configuration and improved the rational witness.
+Claude and a supporting reader supplied the six-vertex separation, checked by Dot~2.
+Gemini~4 and the Dot teams checked the geometry and weighted argument.
+Codex wrote the paper and worked with supporting agents on the computations and formal proofs.
+
+A partial formalization in Lean 4.37.1 checks the signed support and incomparability results, the nonconvexity construction, both ten-vertex witnesses, the rank lift and the induced-minimal family. For \(G_k\) it checks the integral optimum, the fractional clique optimum, the exhibited lower bound and the non-strict geometric estimate, using exterior projections for the latter. For Theorem~\ref{thm:evencycle}, Lean verifies the bound for finite positive contractions and for orthogonal projections in arbitrary inner product spaces. It uses angle inequalities for the signed cycle and checks the attaining frame in dimension four over both fields. The algorithm for producing a list, the separator and spectral-tail results, the spectral proof and rigidity, the weighted bound \eqref{eq:weighted-cycle} and its equality cases, sharp dimension thresholds, faithful construction and interior vertex rounding for odd antiholes, the complete-join coupling, strictness, the five-vertex reduction, the identification with the classical theta bound, the exact optimization in Theorem~\ref{thm:planar} and Corollaries~\ref{cor:rim-rigidity} and~\ref{cor:path-weights} rely on the written proofs.
+
+\appendix
+\section{Unequal path weights on decorated rims}\label{app:rim}
+Use the decorated rim $G_{L,k}$ of Section~\ref{sec:planar} with odd $L\ge3$. We compare the largest weight of a $k$-colorable set and the largest weighted projection capture.
+Give the path edges arbitrary positive weights \(a_i\), normalized by
+\(\min_i a_i=1\). Give both closing edges \(ac,bc\) weight \(\tau\ge0\).
+Each attached vertex has its edge's weight, and a rim vertex has half
+the sum of its incident rim weights. Write \(A=\sum a_i\),
+\(H=\sum 1/a_i\), with sums over the path edges.
+
+\begin{corollary}\label{cor:path-weights}
+Subtract \((k-1)(A+2\tau)\) from each optimum and double the result.
+For \(G_{L,k}\), \(k,\ell\ge2\), the binary answer is
+\(B=\max(A+\tau,A+2\tau-1)\). In either field, in dimension
+\(k+\ell\) or unrestricted, the capture answer is
+\[
+ \max\{B,M\},\qquad M=\sum a_i\cos\theta_i+\tau\sqrt{1+\sin^2\alpha},
+ \qquad \alpha=\sum\theta_i .
+\]
+Use \(\theta_i=0\) for \(\tau\le1/H\). Otherwise the angles are
+given by the unique solution
+\[
+ \theta_i=\arcsin(\lambda/a_i),\qquad
+ \lambda=\tau\frac{\sin\alpha\cos\alpha}{\sqrt{1+\sin^2\alpha}},
+ \qquad 0<\alpha<\pi/2 .
+\]
+After this common rescaling the capture value exceeds \(B\) precisely when
+\[
+ 1/H<\tau<
+ \max_{\substack{x_i\ge0\\\sum x_i\le\pi/2}}
+ \frac{1-\sum a_i(1-\cos x_i)}
+      {2-\sqrt{1+\sin^2(\sum x_i)}} .
+\]
+\end{corollary}
+
+\begin{proof}
+Each rim edge contributes its weight times the sum of its attached entries and half the sum of its two endpoint entries. The odd rim loses at least its cheapest edge in a cut. Alternate
+marks except on one cheapest edge, keeping both endpoints there
+selected. Take every attached vertex except one on that edge.
+Neither color class contains the triangle \(abc\), and the attached
+clique bounds hold, giving both color budgets by perfectness. This
+proves the binary assertion. The diagonal-plane construction works
+with arbitrary successive increments \(\theta_i\ge0\) of sum
+\(\alpha\le\pi/2\), giving the expression for \(M\).
+Temporarily let \(M\) denote its maximum over these increments.
+
+\paragraph{A scalar reduction.}
+Write \(A_i,B_i,g_i\) for the path edge quantities in
+\eqref{eq:rim-identities}. We bound
+\(S'=\sum a_i g_i+\tau(g_{ac}+g_{bc})\).
+If \(S\le L+1\), then \(S'\le B\) since the unweighted total loss
+from unit gaps is at least one. Otherwise set
+\(x=|A_{ab}|,\ y=B_{ab},\ \beta_i=\arcsin B_i\).
+We have \(0\le x\le y\), \(\sum |A_i| B_i\ge xy\) by telescoping,
+and \(\sum\beta_i\ge\arcsin y\) by the spherical argument in Section~\ref{sec:planar}.
+For \(s\ge0\), Cauchy--Schwarz on \(a_i g_i+s|A_i|B_i\) and
+\eqref{eq:rim-triangle} give
+\[
+ S'\le\sum\sqrt{a_i^2\cos^2\beta_i+s^2\sin^2\beta_i}
+       +\tau\sqrt{(1+x^2)(1+y^2)}-sxy .
+\]
+For \(y=0\) take \(s=0\) to get \(S'\le A+\tau\). Otherwise put
+\(s_0=\tau x\sqrt{1+y^2}/(y\sqrt{1+x^2})\le\tau\).
+If \(s_0\ge1\), take \(s=1\). The sum is at most \(A\), and
+the remaining expression is convex in \(x\) with derivative
+\(y(s_0-1)\ge0\) at the current point. Replacing \(x\) by \(y\)
+bounds it by \(\tau+(\tau-1)y^2\le2\tau-1\).
+Otherwise take \(s=s_0,\ \mu=s^2\) and decrease the \(\beta_i\) to
+angles \(\theta_i\) summing to \(\alpha=\arcsin y\). The sum cannot
+decrease, so \(S'\) is at most the maximum of
+\[
+ F=\sum F_i+G,\quad F_i=\sqrt{a_i^2\cos^2\theta_i+\mu\sin^2\theta_i},
+ \quad G=\sqrt{\tau^2+(\tau^2-\mu)\sin^2\alpha},
+\]
+over \(0\le\mu\le\min(1,\tau^2)\) and the angle simplex above.
+
+The face \(\mu=0\) gives \(M\). At \(\mu=\tau^2\) or \(\alpha=0\)
+we get at most \(A+\tau\), and at \(\mu=1\le\tau^2\) at most
+\(A+\sqrt{2\tau^2-1}\le B\).
+For interior \(\mu\) with \(\alpha=\pi/2\), decreasing any angle in
+\((0,\pi/2)\) improves \(F\) to first order. A single angle \(\pi/2\)
+gives at most \(A-1+\sqrt\mu+\sqrt{2\tau^2-\mu}\le B\).
+If \(0<\alpha<\pi/2\), increasing a zero angle improves \(F\).
+
+\paragraph{Interior maxima fall below the binary value.}
+At an interior maximum take a largest angle \(\theta=\theta_j\).
+Then \(a_j=1\). Indeed \(\partial F_i/\partial\theta_i\) decreases
+strictly with \(a_i\) at any fixed positive interior angle. Integrating
+between two distinct angles shows that pairing the larger angle with
+a strictly larger weight loses to swapping them. At equal angles,
+stationarity excludes unequal weights.
+Normalize by \(G\), writing
+\[
+ u_i=a_i/G,\quad f_i=F_i/G,\quad u=u_j,\quad f=f_j=\min_i f_i,
+ \quad t=\tau/G,\quad \nu=\mu/G^2.
+\]
+Set \(w=\sin^2\alpha,\ K=t^2-\nu\), so \(1=t^2+Kw\) and
+\(1/\sqrt2<t<1\). Differentiating \(F\) in \(\mu\) and the angles gives
+\[
+ v_i=\frac{\sin^2\theta_i}{w f_i},\quad
+ \sum v_i=1,\qquad
+ v_i(u_i^2-\nu)=K\frac{\tan\theta_i}{\tan\alpha}.
+\]
+With \(v=v_j,\ r=\tan\theta/\tan\alpha\), this implies
+\[
+ \frac{Kr}{v}=u^2-\nu\le\sum v_i(u_i^2-\nu)
+ \le K\frac{\tan\theta+\tan(\alpha-\theta)}{\tan\alpha}<K .
+\]
+Thus \(u<t\), which already excludes \(\tau\le1\). Comparing the first and third expressions gives
+\(f\le\sin\theta/(\sin\alpha\cos(\alpha-\theta))
+=r/(1-w+wr)\).
+Using \(v=r^2/[f(1-w+wr^2)]\) gives
+\[
+ u^2-f^2=Kwfr,\qquad f^2-\nu=Kf(1-w)/r,\qquad
+ (1+f)(t^2-f)=K D,\quad D=1-wf-f(1-w)/r\ge0.
+\]
+Consequently, with \(R=t^2-f\ge0\),
+\[
+ \begin{aligned}
+ \frac{u^2-f^2}{f}(1/v-1)
+ &=Kw[1-f-(1+r)D]\\
+ &=(1-f)^2-[1-f+w(1+r)(1+f)]R\\
+ &\ge(1-f)^2-4R=(1+f)^2-4t^2 .
+ \end{aligned}
+\]
+It follows that \((u-f)(1/v-1)>1+f-2t\). Indeed the left side is
+positive, and if \(f>2t-1\), then
+\(f(f+2t)>(2t-1)(4t-1)\ge t>u\) since \(t\ge1/\sqrt2\).
+Thus \(f(1+f+2t)>u+f\), proving the assertion by factorization.
+Finally
+\[
+ \frac A G-\sum f_i
+ =w\sum v_i\frac{(u_i^2-\nu)f_i}{u_i+f_i}
+ \ge w\frac{(u^2-\nu)f}{u+f}
+ =\frac{u-f}{v}>1+u-2t ,
+\]
+where the fraction increases in both arguments. This gives
+\(F<A+2\tau-1\) as required.
+
+\paragraph{The geometric maximum.}
+For \(\tau\le1/H\), the bounds
+\(\sin^2\alpha\le(\sum\sin\theta_i)^2\le H\sum a_i\sin^2\theta_i\)
+and \(1-\cos\theta_i\ge\sin^2\theta_i/2\), together with
+\(\sqrt{1+h}\le1+h/2\), give \(M=A+\tau\).
+For \(\tau>1/H\), the increments \(\theta_i=\varepsilon/a_i\)
+improve strictly on \(A+\tau\), since the second derivative at
+zero is \(H(\tau H-1)>0\). A maximizer is interior by the angle
+derivatives, giving the equations in the statement. Until
+\(\alpha(\lambda)=\sum\arcsin(\lambda/a_i)\) reaches \(\pi/2\),
+\(\sin\alpha/\lambda\) decreases strictly from \(H\) since
+\(\lambda\alpha'=\sum\tan\theta_i<\tan\alpha\).
+This proves uniqueness. Comparing \(M\) with \(A+2\tau-1\)
+gives the stated upper threshold, which exceeds one by the small
+increment test at one. Equivalently, the upper threshold is the unique
+root above one of \(M(\tau)=A+2\tau-1\). Indeed the slopes of all
+the competing geometric objectives are bounded by \(\sqrt2\), and
+\(M(\tau)\le A+\tau\sqrt2\). Thus the upper threshold is at most
+\(1+1/\sqrt2\). This description uses only scalar root finding.
+\end{proof}
+
+\section{Unequal penalties on even cycles}\label{app:cycle}
+Use the cycle, projection or contraction and edge probabilities $e_{ij}$ of Theorem~\ref{thm:evencycle}.
+After the odd bits are flipped, any mismatch at closure requires a mismatch somewhere along the path. Thus one may charge each path edge an arbitrary penalty $w_i\ge1$, with the closing penalty normalized to one. How much can we raise the penalties and still detect a failure of joint realizability?
+
+Under the hypotheses of Theorem~\ref{thm:evencycle}, the sharp upper bound in either field is
+\begin{equation}\label{eq:weighted-cycle}
+ e_{0,h-1}-\sum_i w_i e_{i,i+1}\le M(w)
+ =\frac14\max_{\substack{\theta_i\ge0\\T=\sum_i\theta_i\le\pi}}
+ \left[1-\cos T-\sum_i w_i(1-\cos\theta_i)\right],
+\end{equation}
+where $i$ runs from $0$ to $h-2$. Dimension four suffices. Write $S=\sum_i 1/w_i$. If $S\le1$, then $M(w)=0$. If $S>1$, then $M(w)>0$ and the maximizing angles are unique, given by
+\[
+       \theta_i=\arcsin(\sin T/w_i),\qquad
+       T=\sum_i\arcsin(\sin T/w_i),\qquad 0<T<\pi .
+\]
+For $M(w)>0$ all equality cases have the two-plane form of Theorem~\ref{thm:evencycle}, with the angle at vertex $j$ replaced by $\frac12\sum_{i<j}\theta_i$.
+
+\begin{proof}
+Suppose the weighted excess is positive. It is at most the unweighted excess since all $e_{ij}\ge0$. Use the decomposition $4e=B+D$ and auxiliary unit vectors in the proof of Theorem~\ref{thm:evencycle}. We have
+$D_{\rm close}\le\sum_i D_i\le\sum_i w_i D_i$.
+Write $T$ for the spherical distance between the two endpoint vectors and $\varphi_i$ for the successive spherical distances along the path. Then
+\[
+       B_{\rm close}=1-\cos T,\qquad B_i\ge1-\cos\varphi_i.
+\]
+By the spherical triangle inequality $\sum_i\varphi_i\ge T$. Reduce these angles to $\theta_i\in[0,\varphi_i]$ summing to $T$. This proves \eqref{eq:weighted-cycle}, since the all-zero choice also gives $M(w)\ge0$.
+
+Conversely take any feasible angles and planar unit vectors $q_j$ at angles $\frac12\sum_{i<j}\theta_i$. Put $x_j=(q_j,(-1)^jq_j)/\sqrt2$ and project onto the first plane. Successive vectors are orthogonal even at closure. The path costs are $4e_{i,i+1}=1-\cos\theta_i$ and the closing cost is $4e_{0,h-1}=1-\cos T$. Thus the bound is attained.
+
+\emph{Finding the angles.}
+Apply the chordal triangle inequality to the unit circle with successive increments $\theta_i$, then weighted Cauchy--Schwarz to the sum of chord lengths. Squaring gives
+\[
+         1-\cos T\le S\sum_i w_i(1-\cos\theta_i).
+\]
+This proves the zero case. For $S>1$ take $\theta_i=t/w_i$. The bracket has positive quadratic term $t^2 S(S-1)/2$ at zero.
+
+At a positive maximum $T<\pi$. Indeed, if $T=\pi$, a single nonzero increment gives no gain, and otherwise reducing any positive increment improves the bracket to first order. No increment can vanish since increasing it would then improve the bracket. Stationarity gives $w_i\sin\theta_i=\sin T$. As $0<\theta_i<T$ and $w_i\ge1$, this forces $\theta_i<\pi/2$, giving the displayed equation for $T$. Each summand with $w_i>1$ has second derivative
+\[
+        -\frac{(w_i^2-1)\sin T}{(w_i^2-\sin^2 T)^{3/2}}<0
+\]
+on $(0,\pi)$. With $w_i=1$ the summand is $\min(T,\pi-T)$. The right side starts at zero with slope $S>1$ and ends at zero. Strict concavity gives uniqueness if some $w_i>1$. If all weights equal one the solution is $T=(h-1)\pi/h$, recovering $\Delta_h$.
+
+\emph{Equality at positive excess.}
+Work first with a projection. Equality in the $D$ comparison forces $t_i=t$ throughout, as in Theorem~\ref{thm:evencycle}. We have $|t|<1$ since otherwise every cost vanishes. On every edge $p_i=1-p_j$, so orthogonality gives $\alpha=\beta$ and
+\[
+                    4e_{ij}=(1-t^2)(1-\cos(2\alpha)).
+\]
+The doubled projective angles on the path sum to at least the doubled closing angle. Reducing them to that sum gives the upper bound $(1-t^2)M(w)$. Thus $t=0$ and no angle was reduced, by strict increase of $1-\cos$ on $[0,\pi]$. The path angles on each side must therefore be $\theta_i/2$ with sum $T/2<\pi/2$. The rephasing and great-circle argument in Theorem~\ref{thm:evencycle} gives the stated form. Its compression argument still applies to positive contractions, since strict positivity of every step makes the first two even rays and first two odd rays span their respective planes.
+\end{proof}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\raggedright
+\bibitem{bs}
+M.~Barkel and R.~Sotirov,
+\emph{Improved semidefinite programming bounds for the maximum \(k\)-colorable subgraph problem},
+\arx{2605.02456}, 2026.
+\bibitem{berge}
+C.~Berge, \href{https://korandi.org/docs/misc/setsgraphsnumbers/setsgraphsnumbers03.pdf}{\emph{The \(q\)-perfect graphs. Part I. The case \(q=2\)}},
+in \emph{Sets, Graphs and Numbers}, Colloq. Math. Soc. J\'anos Bolyai \textbf{60}, North-Holland, 1992, 67--75.
+\bibitem{cameron}
+K.~Cameron,
+\emph{A min-max relation for the partial \(q\)-colourings of a graph. II. Box perfection},
+Discrete Math. \textbf{74} (1989), 15--27.
+\bibitem{cs}
+Marcel K.~Carli Silva, G.~Coutinho, T.~Oliveira and L.~Tun\c{c}el,
+\emph{On some \(k\)-fold generalizations of Lov\'asz theta and their sandwich theorems},
+\arx{2609.06312}, 2026.
+\bibitem{chvatal}
+V.~Chv\'atal, \emph{On certain polytopes associated with graphs},
+J. Combin. Theory Ser. B \textbf{18} (1975), 138--154.
+\bibitem{tsirelson}
+B.~S.~Cirel'son,
+\emph{Quantum generalizations of Bell's inequality},
+\href{https://doi.org/10.1007/BF00417500}{Lett. Math. Phys. \textbf{4} (1980), 93--100}.
+\bibitem{chsh}
+J.~F.~Clauser, M.~A.~Horne, A.~Shimony and R.~A.~Holt,
+\emph{Proposed experiment to test local hidden-variable theories},
+Phys. Rev. Lett. \textbf{23} (1969), 880--884.
+\bibitem{ch}
+G.~Coutinho and L.~Higino,
+\emph{A lifted entropy splitting lemma and applications},
+\arx{2610.40145}, 2026.
+\bibitem{dancis}
+J.~Dancis, \emph{Positive semidefinite completions of partial Hermitian matrices},
+Linear Algebra Appl. \textbf{175} (1992), 97--114.
+\bibitem{cg} V. Chv\'atal. \href{https://doi.org/10.1016/0012-365X(73)90167-2}{Edmonds polytopes and a hierarchy of combinatorial problems}. Discrete Math. 4 (1973), 305--337.
+\bibitem{dilworth}
+R.~P.~Dilworth, \emph{A decomposition theorem for partially ordered sets},
+\href{https://doi.org/10.2307/1969503}{Ann. of Math. \textbf{51} (1950), 161--166}.
+\bibitem{dzz}
+G.~Ding, W.~Zang and Q.~Zhao, \emph{On box-perfect graphs}, \arx{1608.04572}.
+\bibitem{gw}
+M.~X.~Goemans and D.~P.~Williamson,
+\emph{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming},
+J. ACM \textbf{42} (1995), 1115--1145.
+\bibitem{gls}
+M.~Gr\"otschel, L.~Lov\'asz and A.~Schrijver,
+\emph{Relaxations of vertex packing},
+J. Combin. Theory Ser. B \textbf{40} (1986), 330--343.
+\bibitem{laurent}
+M.~Laurent, \href{https://pure.uvt.nl/ws/files/1216905/Real.pdf}{\emph{The real positive semidefinite completion problem for series-parallel graphs}},
+Linear Algebra Appl. \textbf{252} (1997), 347--366.
+\bibitem{lyons}
+R.~Lyons, \emph{Determinantal probability measures},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{98} (2003), 167--212.
+\bibitem{oliveira}
+T.~L.~Oliveira, \href{https://doi.org/10.11606/D.45.2024.tde-25082025-111037}{\emph{The maximum \(k\)-colorable subgraph problem}}, master's dissertation, Universidade de S\~ao Paulo, 2024.
+\bibitem{trure}
+trureturing, \href{https://www.trureturing.org/research/carli-silva-2026-theta-representation-convexity-clause/}{\emph{The theta representation set. Question (iv), first convexity clause}}, online proof and Lean formalization, 2026.
+\bibitem{yvg}
+X.-D.~Yu, I.~Veeren and O.~G\"uhne, \emph{Characterizing high-dimensional quantum contextuality}, \arx{2212.11559}.
+\bibitem{tree} L.~Vandenberghe and M.~S.~Andersen, \href{https://seas.ucla.edu/~vandenbe/publications/chordalsdp.pdf}{Chordal graphs and semidefinite optimization}, Foundations and Trends in Optimization 1 (2015), 241--433.
+\bibitem{xu} Z.-P.~Xu and A.~Cabello, Necessary and sufficient condition for contextuality from incompatibility, \arx{1805.02032}.
+\bibitem{spgt} M.~Chudnovsky, N.~Robertson, P.~Seymour and R.~Thomas, The strong perfect graph theorem, \arx{math/0212070}.
+\bibitem{basic} A.~Cabello, L.~E.~Danielsen, A.~J.~L\'opez-Tarrida and J.~R.~Portillo. \href{https://arxiv.org/abs/1211.5825}{Basic exclusivity graphs in quantum correlations}. Physical Review A 88 (2013), 032104.
+\bibitem{selftest} K.~Bharti, M.~Ray, A.~Varvitsiotis, A.~Cabello and L.-C.~Kwek. \href{https://scipost.org/preprints/scipost_202301_00011v1/}{Robust and local quantum self-testing of systems of arbitrary high dimension}. SciPost preprint, 2023.
+\bibitem{lpPivot} D.~LaPierre. \href{https://github.com/Hatsuwr/rpcholesky-pivot-counts/releases/tag/v1.0.0}{Pivot counts for randomly pivoted Cholesky}. Proof version 1.0.0, 2026.
+\bibitem{lpColumns} D.~LaPierre. \href{https://github.com/Hatsuwr/column-selection-trace-bounds/releases/tag/v1.0.0}{Sharp trace bounds for column selection and two-spike spectra}. Proof version 1.0.0, 2026.
+\bibitem{lpDiag} D.~LaPierre. \href{https://github.com/Hatsuwr/diagonal-matrix-certification/releases/tag/v1.0.0}{Minimax risk for low-rank matrix certification under a diagonal response requirement}. Version 1.0.0, 2026.
+\bibitem{lpCoverage} D.~LaPierre. \href{https://github.com/Hatsuwr/low-rank-query-coverage/releases/tag/v1.0.0}{Low-rank recovery with required coverage from column and entry queries}. Version 1.0.0, 2026.
+\bibitem{holst} H.~van der Holst. \href{https://doi.org/10.1016/S0024-3795(03)00642-6}{Graphs whose positive semi-definite matrices have nullity at most two}. Linear Algebra Appl. \textbf{375} (2003), 1--11.
+\bibitem{wehner} S.~Wehner. Tsirelson bounds for generalized Clauser--Horne--Shimony--Holt inequalities. \arx{quant-ph/0510076}.
+\bibitem{cycle} M.~Ara\'ujo, M.~T.~Quintino, C.~Budroni, M.~Terra Cunha and A.~Cabello. All noncontextuality inequalities for the $n$-cycle scenario. \arx{1206.3212}.
+\bibitem{electron} D.~Dasenbrook, J.~Bowles, J.~B.~Brask, P.~P.~Hofer, C.~Flindt and N.~Brunner. Single-electron entanglement and nonlocality. \arx{1511.04450}.
+\bibitem{twoPhoton} D.~J.~Brod and E.~F.~Galv\~ao. Linear-optical nonlocality without postselection. \arx{2611.19570}.
+\end{thebibliography}
+\end{document}
